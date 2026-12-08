@@ -1,55 +1,81 @@
-# 3Dvibe64 1.20.1
+# 3Dvibe64 1.21.0
 
-SDK sorgente stabile. Le Mode 1 e 2 riducono il lavoro negli span wire poco inclinati, nella cache dei materiali e nella proiezione vicino al piano di clipping. La Mode 8 accelera la percorrenza dei raggi e le routine interne dei backend monolivello e multilivello. [3Dvibe64 1.20.1](RELEASE-NOTES-1.20.1.it.md) · [Qualification](QUALIFICATION-1.20.1.it.md).
+SDK sorgente stabile. La Mode 8 aggiunge una torcia opzionale con ombre dinamiche. La Mode 6 introduce una luce puntiforme o una torcia configurabile con ombre dure e campioni volumetrici opzionali.
+
+[Illuminazione e ombre dinamiche](ASSEMBLY-GUIDE.it.md#dynamic-lighting) aggiunge in Mode 6 una luce opzionale con ombre, spot e campioni volumetrici selezionabili separatamente.
 
 Rendering nelle modalità 1–8, ottimizzazioni esatte ereditate, Distance Fade opzionale, AnimatedMesh, RuntimeScene e moduli applicativi delimitati. I profili indicati come sperimentali conservano i propri limiti; la promozione non estende le combinazioni supportate.
 
 Distance Fade è disattivato per default. La guida descrive distanze, coordinate, memoria e [tipi di scena favorevoli e sfavorevoli](DISTANCE-FADE.it.md#quando-conviene-usare-distance-fade), distinti per modalità e budget CPU. Il LOD texture Mode7 resta indipendente.
 
-[Guida rapida](QUICKSTART.it.md) · [Indice completo](DOCS.md) · [Note di release](RELEASE-NOTES-1.20.1.it.md) · [Qualifica e limiti](QUALIFICATION-1.20.1.it.md) · [Verifiche](TESTING.it.md)
+[Guida rapida](QUICKSTART.it.md) · [Indice completo](DOCS.md) · [Note di release](RELEASE-NOTES-1.21.0.it.md) · [Qualifica e limiti](QUALIFICATION-1.21.0.it.md) · [Verifiche](TESTING.it.md)
 
 Restano i default legacy, qualità texture standard, linee precise, LOD off e presentazione safe. Le opzioni esatte Mode4 conservano i propri contratti; `all` esclude wire, stream e frozen-lighting. [Opzioni](EXACT-RENDER.it.md) · [Rendering riutilizzabile](REUSABLE-RENDER.it.md) · [Sfere](CIRCLE-SPHERES.it.md).
 
 AnimatedMesh usa le normali della posa di riferimento: non implica animazione scheletrica, root motion automatico o ricalcolo delle normali deformate. [AnimatedMesh](ANIMATED-MESH.it.md) · [RuntimeScene](RUNTIME-SCENE.it.md) · [Dynamics](DYNAMICS.it.md).
 
 <a id="stable-source-distribution"></a>
+
 ## Distribuzione sorgente
 
 Il pacchetto contiene sorgenti dell’engine, documentazione e test di correttezza. Nessuna demo, scena applicativa, suite di benchmark, modello, musica, PRG o cattura è inclusa. Fornire [input esterni](EXTERNAL-INPUTS.it.md) e compilare in una copia di lavoro. Le qualifiche numerate precedenti sono documenti storici.
 
 | ID | Modulo | Contratto |
-|---|---|---|
-|ANIM-01|Mesh indicizzate animate native|[riferimento](ANIMATED-MESH.it.md)|
-|BB-01|Emitter billboard mascherati/contornati|[reference](extensions/gameplay/CONTRACT.it.md)|
-|BB-02 / ENT-01|Configurazione billboard ed eventi locali|[reference](extensions/gameplay/entities/DEV.it.md)|
-|ENT-01 door|Porta poligonale scorrevole|[reference](extensions/gameplay/entities/DOOR-DEV.it.md)|
-|BB-03|Billboard multipli con asset condiviso|[reference](extensions/gameplay/billboards/MULTIPLE-DEV.it.md)|
-|MAT-01|Texture/flat/Gouraud per faccia|[reference](extensions/gameplay/materials/DEV.it.md)|
-|TEX-01|Frame texture e scorrimento UV intero|[reference](extensions/gameplay/materials/ANIMATION-DEV.it.md)|
-|LIGHT-01|Luce statica calcolata sul PC|[reference](extensions/gameplay/materials/LIGHT-DEV.it.md)|
-|VIS-01|Connettività conservativa dei settori|[reference](extensions/gameplay/visibility/VISIBILITY-DEV.it.md)|
-|Q8-01|Mesh sorgente condivisa e cache per istanza|[reference](extensions/gameplay/meshes/SHARED-DEV.it.md)|
-|Q8-02|Animazione controllabile e roll camera|[reference](extensions/gameplay/motion/CONTROLLED-DEV.it.md)|
-|WORLD-01|Caricamento e stato di gruppi delimitati|[reference](extensions/gameplay/world/WORLD-DEV.it.md)|
-|LEVEL-01|Formato comune di livello e contabilità memoria|[reference](extensions/gameplay/level/LEVEL-DEV.it.md)|
 
+|---|---|---|
+
+|ANIM-01|Mesh indicizzate animate native|[riferimento](ANIMATED-MESH.it.md)|
+
+|BB-01|Emitter billboard mascherati/contornati|[reference](extensions/gameplay/CONTRACT.it.md)|
+
+|BB-02 / ENT-01|Configurazione billboard ed eventi locali|[reference](extensions/gameplay/entities/DEV.it.md)|
+
+|ENT-01 door|Porta poligonale scorrevole|[reference](extensions/gameplay/entities/DOOR-DEV.it.md)|
+
+|BB-03|Billboard multipli con asset condiviso|[reference](extensions/gameplay/billboards/MULTIPLE-DEV.it.md)|
+
+|MAT-01|Texture/flat/Gouraud per faccia|[reference](extensions/gameplay/materials/DEV.it.md)|
+
+|TEX-01|Frame texture e scorrimento UV intero|[reference](extensions/gameplay/materials/ANIMATION-DEV.it.md)|
+
+|LIGHT-01|Luce statica calcolata sul PC|[reference](extensions/gameplay/materials/LIGHT-DEV.it.md)|
+
+|VIS-01|Connettività conservativa dei settori|[reference](extensions/gameplay/visibility/VISIBILITY-DEV.it.md)|
+
+|Q8-01|Mesh sorgente condivisa e cache per istanza|[reference](extensions/gameplay/meshes/SHARED-DEV.it.md)|
+
+|Q8-02|Animazione controllabile e roll camera|[reference](extensions/gameplay/motion/CONTROLLED-DEV.it.md)|
+
+|WORLD-01|Caricamento e stato di gruppi delimitati|[reference](extensions/gameplay/world/WORLD-DEV.it.md)|
+
+|LEVEL-01|Formato comune di livello e contabilità memoria|[reference](extensions/gameplay/level/LEVEL-DEV.it.md)|
 
 ## Contratto del builder ordinario
 
 Le opzioni seguenti configurano l'exporter ordinario. I moduli gameplay
+
 usano configurazioni ed entry point separati. `meshSourceSharing` in una
+
 scena Q8 ordinaria resta non supportato; Q8-01 usa il proprio adattatore.
 
 ## Culling stabile e istanze condivise Mode 4/5/6
 
 L'opzione compile-time `-FaceCullProfile default|stable` è disponibile per le
+
 GraphicsMode 4, 5 e 6. Nelle Mode 4/5, `default` conserva byte per byte il percorso screen-space
+
 validato. `stable` usa il test screen-space fuori dalla banda signed `[-64,+64]` e il
+
 facing camera-space nella banda quasi edge-on, riutilizzando normali e matrice già
+
 disponibili. Le facce esattamente edge-on vengono conservate, senza hysteresis o stato
+
 fra frame; il rendering resta monofacciale. La cache luce `sh_nx`, `sh_ny`, `sh_nz`
+
 viene salvata sullo stack e ripristinata su entrambi gli esiti del culling, con zero
+
 scratch persistente e shading dinamico invariato. Mode 3 resta esclusa; la Mode 6
+
 usa la stessa decisione prima del raster Gouraud.
 
 Con `"meshSourceSharing": true`, una geometria sorgente riutilizzata viene emessa una sola volta. Descriptor mesh e descriptor istanza restano distinti; ciascuna istanza mantiene buffer trasformati e proiettati propri. Le bucket entry identificano istanza e faccia locale, e tutte le istanze visibili entrano in un unico painter order globale. Il percorso shared è disponibile solo in Mode 4/5/6. L'opt-in in Mode 1, 2 o 3 interrompe la build con `meshSourceSharing is supported only in GraphicsMode 4, 5 and 6`; anche l'opt-in senza una mesh sorgente referenziata da più istanze interrompe la build. Non esiste fallback silenzioso all'espansione. Le scene senza opt-in conservano il percorso diretto byte-identico.
@@ -71,32 +97,59 @@ Il profilo `late` non abilita il clipping poligonale near-plane, non modifica il
 La struttura esatta della timeline è:
 
 ```json
+
 {
+
   "timeline": {
+
     "tickRate": 50,
+
     "resetKey": "SPACE",
+
     "initialState": "id-stato",
+
     "states": [{
+
       "id": "id-stato",
+
       "duration": 50,
+
       "next": "id-stato-successivo",
+
       "loop": false,
+
       "instances": {
+
         "id-oggetto": {
+
           "visible": true,
+
           "position": [0, 100, 8],
+
           "rotation": [0, 0, 0],
+
           "scale": 1,
+
           "positionVelocity": [0, 0, 0],
+
           "rotationVelocity": [0, 0, 0],
+
           "materialOverride": "blue",
+
           "reflectivityOverride": "mirror",
+
           "colorOverride": 6
+
         }
+
       }
+
     }]
+
   }
+
 }
+
 ```
 
 `tickRate` deve essere 50. La timeline contiene 1-255 stati, il prodotto stati × oggetti della scena non può superare 255 e `duration` vale 1-65535 tick. Il campo corretto è esattamente `visible`, non `visibility`; quest'ultimo produce un warning del builder e viene ignorato. `position` è in WU secondo la convenzione assi della scena; `rotation` in TU, `positionVelocity` in WU/ST e `rotationVelocity` in TU/ST. Le transizioni sono deterministiche e pre-1.0 non offre easing sinusoidale generico.
@@ -114,9 +167,13 @@ Questa release ufficiale limita `H` (Temporal Scanline Mode) alle sole GraphicsM
 pre-1.0 promuove due profili Ground compile-time. `ground.z` e espresso in WU nella convenzione pubblica `world-z-up`; il piano geometrico e quindi `world Z = ground.z`. La quota della camera cambia il lato geometricamente visibile soltanto quando la camera attraversa il piano. Il profilo `plane` costa piu cicli di `simple` e le scene che non entrano nel layout `stable` devono selezionare esplicitamente `high-basic-v2`.
 
 - Mode 1: linea d'orizzonte roll-aware decorativa, senza occlusione e senza fill.
+
 - Mode 2 `simple`: la stessa linea decorativa e nessun clipping geometrico; tutte le mesh vengono conservate. La linea e disegnata prima delle facce, quindi le face mask hidden-wire la nascondono dietro le superfici.
+
 - Mode 2 `plane`: linea d'orizzonte di sfondo, classificazione rispetto al piano, eliminazione delle facce dal lato opposto alla camera e clipping delle facce attraversanti. Hidden-wire ed edge usano il poligono post-clipping. Non viene mai riempito un semipiano. Il profilo aggiunge `VERT_COUNT` byte di `ground_vside`, usa buffer poligonali fino a 12 vertici e puo richiedere `high-basic-v2`.
+
 - Mode 3-6 `simple`: Ground screen-space tradizionale.
+
 - Mode 3-6 `plane`: semipiano roll-aware riempito, classificazione e clipping geometrici, con camera sopra o sotto il piano. La Mode 3 fixed usa la rilocazione Ground corretta nel layout `high-basic-v2`; la Mode 6 interpola anche lo shade alle intersezioni Ground.
 
 Con la convenzione storica, roll `+32 TU` produce un orizzonte discendente verso destra, `-32 TU` ascendente verso destra e `+64 TU` verticale. Se la retta e interamente fuori viewport non viene disegnata e non resta alcuna linea sui bordi.
@@ -134,11 +191,17 @@ Il limite a due pigmenti non dipende dal fatto che le facce siano triangoli o qu
 **Mode 5: solid dynamic outlined. Mode 6: Gouraud ordered dither.**
 
 La Mode 6 conserva il runtime 1.2.0 Gate 5 validato: LUT Gouraud/Bayer esatta, clear
+
 specializzato, span byte-oriented, divisioni esatte e aggregazione dei byte parziali.
+
 È Gouraud ordered-dithered per VIC-II, non un framebuffer a colori continui.
+
 Non esiste un selettore ibrido flat/Gouraud per oggetto. Vedere `GOURAUD-MODE6-REPORT.md`
+
 e `TESTING.md`. creaseAngle 0 conserva le discontinuità fra facce; 60 gradi è il default;
+
 180 smussa il toro molto low-poly. Lo smoothing cambia le normali luminose, non la
+
 geometria, il numero di poligoni o la silhouette. Sono inclusi esempi cubo hard e smooth.
 
 Le modalità grafiche 1 e 2 offrono i percorsi wire e hidden-wire. La modalità 3 usa facce riempite con shading statico. GraphicsMode 4 offre facce riempite e luce dinamica e attiva automaticamente il profilo XY-Q2 validato: non servono flag subpixel sperimentali.
@@ -148,13 +211,20 @@ GraphicsMode 5 eredita l'intera pipeline Mode 4 e aggiunge un contorno di un pix
 Il costo dell'outline è misurabile. L'audit prestazionale pre-1.0 non ha promosso ottimizzazioni rischiose o con impatto insufficiente: Mode 5 conserva il renderer dinamico, lo shading e i materiali della Mode 4, aggiungendo esclusivamente il contorno post-fill sul poligono post-clipping.
 
 La GraphicsMode 6 calcola 33 livelli di shade per shade vertex runtime e li interpola
+
 sul poligono finale post-clipping. Una matrice Bayer 4 x 4 ancorata allo schermo
+
 seleziona i tre pigmenti VIC-II del materiale usando soltanto codici bitmap opachi.
+
 La proprietà mesh `gouraud.creaseAngle` (0–180, default 60 gradi) controlla lo
+
 smoothing area-weighted delle normali e la separazione degli spigoli duri. Mode 6
+
 richiede `high-basic-v2`; dopo il primo campione, la variazione è limitata a quattro
+
 livelli per simulation tick. Algoritmo, limiti, test e benchmark sono descritti in
-[GOURAUD-MODE 6-REPORT.md](GOURAUD-MODE6-REPORT.md).
+
+GOURAUD-MODE 6-REPORT.md.
 
 Le build dense nel layout stable restano soggette al limite esistente del video buffer a `$5C00`. Il toro ufficiale Mode 5 entra con overlay FPS attivo; la scena di stress completa del near-plane usa il layout esistente `high-basic-v2`.
 
@@ -209,13 +279,21 @@ Il VIC-II accetta legalmente tutti gli indici colore 0-15, incluso il nero, e an
 ## Controlli camera e runtime
 
 - `W` / `S`: avanti / indietro
+
 - `A` / `D`: movimento laterale sinistra / destra
+
 - `Q` / `E`: movimento verticale giù / su
+
 - cursori: yaw e pitch
+
 - `N` / `M`: roll
+
 - `R`: con `-ControlRotation` sospende o riprende la rotazione della mesh; nelle build di riflettività interattiva va riservato a `-ControlReflectivity`. `-ReflectivityCycleLevels 3` limita il ciclo a satin, gloss e reflective.
+
 - `L`: controllo luce, dove supportato dalla scena
+
 - `F`: header completo Generic Text/FPS
+
 - `H`: Temporal Scanline Mode, soltanto in GraphicsMode 4 e 5
 
 Se `-ControlRotation` e `-ControlReflectivity` vengono forzati insieme, entrambi gli handler leggono `R`: quello della rotazione viene eseguito per primo e quello della riflettività subito dopo. Non è una configurazione a proprietario unico; per assegnare `R` alla riflettività si deve omettere `-ControlRotation`.
@@ -223,31 +301,57 @@ Se `-ControlRotation` e `-ControlReflectivity` vengono forzati insieme, entrambi
 ## Principali opzioni pubbliche da riga di comando
 
 | Opzione | Valori | Default / effetto |
+
 |---|---|---|
+
 | `-Precision` | `legacy`, `legacy-plus`, `q8`, `normalized16` | legacy default; plus esplicito/Mode1–7 delimitato; Q8 esplicito; Normalized16 sperimentale |
+
 | `-LegacyStability` | `historical`, `corrected`, `camera`, `rotation` | profili di compatibilità legacy; vedere contratti LEGACY-STABILITY e CAMERA |
+
 | `-Q8Camera` | `stationary`, `interactive`, `auto` | `stationary`; solo con Q8 |
+
 | `-GraphicsMode` | `1`-`8` | `4`; Mode 8 usa la propria API mappe separata |
+
 | `-CameraMode` | `fixed`, `walkLite`, `walkFull` | modo della camera nella scena, altrimenti `fixed`; il valore CLI esplicito prevale |
+
 | `-VideoStandard` | `auto`, `pal`, `ntsc` | `auto`; PAL/NTSC forzato mantiene la simulazione logica a 50 ST/s |
+
 | ViewportProfile / `-CameraViewport` | `normal`, `small` | `normal`; `contract.viewportProfile` vale quando la CLI è omessa |
+
 | `-MemoryLayout` | `stable`, `high-basic-v2` | `stable`; non cambia mai automaticamente |
+
 | `-Mode4NearProfile` | `default`, `late`, `clip` | `default`; valido per Mode 3-6 |
+
 | `-FaceCullProfile` | `default`, `stable` | `default`; `stable` solo per Mode 4/5/6 |
+
 | `-ControlRotation` | switch | off; assegna `R` a pausa/ripresa della rotazione |
+
 | `-ControlLight` | switch | off; abilita il tasto luce supportato dalla scena |
+
 | `-ControlReflectivity` | switch | off; assegna `R` al ciclo riflettività quando `ControlRotation` non è attivo |
+
 | `-ReflectivityCycleLevels` | `1`-`4` | `4`; numero di livelli attraversati ciclicamente da `R`, usare `3` per il ciclo `0 → 1 → 2 → 0` |
+
 | `-FpsOverlay` | switch | il sistema overlay è incluso per default e commutato con `F`; selettore esplicito di compatibilità |
+
 | `-FpsOverlayOnStart` | switch | off; mostra dall'avvio l'overlay incluso |
+
 | `-HeaderText` | stringa | vuota; fino a 40 caratteri del charset compatto nella riga centrale dell'header |
+
 | `-FpsCounterOnly` | switch | off; mantiene il campionamento FPS senza split visivo né tasto `F` |
+
 | `-NoFpsOverlay` | switch | off; rimuove overlay e tasto FPS, in conflitto con i due switch overlay |
+
 | `-NoCameraRuntimeControls` | switch | off; compila una camera mobile senza input camera runtime |
+
 | `-StaticPose` | switch | off; impedisce gli aggiornamenti automatici degli angoli mesh |
+
 | `-LightOrbit` | `flat`, `tumble3d` | `flat` per il percorso orbit legacy |
+
 | `-LightPhaseCount` | `8`, `16`, `32` | `32` |
+
 | `-LightTickDiv` | intero | `2`; divisore aggiornamento orbit legacy |
+
 | `-LightStaticPhase` | `-1` o indice fase | `-1`; congela il campione luce legacy selezionato se non negativo |
 
 `-ExplorerClipMode` e `-ExplorerNearCrossMode` sono opzioni diagnostiche legacy, non l'API pubblica 1.0 dei profili near. Gli switch `Experimental*`, `Diagnostic*`, `*Trace` e i probe interni non fanno parte dell'API pubblica stabile.
@@ -257,20 +361,31 @@ Se `-ControlRotation` e `-ControlReflectivity` vengono forzati insieme, entrambi
 Copyright © 2026 **librologica.digital**, autore e licenziante di 3Dvibe64.
 
 Il software, il builder, gli script, gli esempi JSON, i materiali di validazione
+
 e il codice engine generato possono essere usati esclusivamente per scopi non
+
 commerciali secondo la [PolyForm Noncommercial License 1.0.0](LICENSE). Qualsiasi
+
 uso commerciale richiede una licenza separata rilasciata per iscritto da
+
 librologica.digital.
 
 Tutta la documentazione Markdown, i manuali e le guide per programmatori possono
+
 essere usati esclusivamente per scopi non commerciali secondo la
+
 [Creative Commons Attribuzione–NonCommerciale 4.0 Internazionale](LICENSE-DOCUMENTATION.md).
+
 È obbligatoria l'attribuzione a `librologica.digital`. Queste restrizioni rendono
+
 il progetto *source-available*, non open source approvato OSI. In un repository
+
 GitHub pubblico restano comunque consentite la visualizzazione e la creazione di
+
 fork attraverso le funzioni offerte da GitHub.
 
 64tass e VICE sono dipendenze esterne, non incluse nella distribuzione, e restano
+
 soggetti alle licenze dei rispettivi autori.
 
 ## Requisiti di compilazione
@@ -282,11 +397,15 @@ Servono Windows PowerShell e 64tass 1.60 o successivo. Inserire `64tass.exe` nel
 Sono disponibili GraphicsMode 1–8. Gli hash storici richiedono le opzioni registrate, inclusa `FramePresentation legacy` quando prevista; il default corrente è `safe`.
 
 Mode 4 è flat shading dinamico. Mode 6 è Gouraud ordered-dithered.
+
 Mode 7 è **texture mapping affine**, con luce flat o Gouraud opzionale:
+
 `textureLighting` assente/`"none"`, `"flat"` oppure `"gouraud"`.
+
 Il compositor Gouraud ufficiale è `textureCompositor: "C"` (texel-first + LightFix; ora default Gouraud). R1 corregge l'inclusione degli edge in questo percorso C. A/B restano opzioni di compatibilità, non il renderer consigliato.
 
 Mode 7 richiede `high-basic-v2`, Python 3, qualità `fast` e proiezione `extended-table`.
+
 Le texture sono 16 × 16, nearest-neighbor, con tre codici pigmento 1/2/3, UV Q4.4 e repeat opzionale 1/2/4/8/16. Supporta UV per vertice o corner, seam, texture per faccia, quad triangolati(0→2), clipping near/screen, fill byte-oriented, byte parziali, double buffering, PAL/NTSC, normal/small e fixed/walkLite/walkFull.
 
 L'import PNG è host-side tramite Pillow: `source` e `sourceColors` obbligatorio ordinato convertono esattamente tre RGB opachi nei texel Dark/High/Highlight. `texturePalette` sceglie separatamente tre colori VIC-II. Niente resizing, quantizzazione o trasparenza. I texel inline restano supportati ed equivalenti a runtime.

@@ -1,17 +1,17 @@
-# Mode 7 Texture Format Guide — 1.20.1
+# Mode 7 Texture Format Guide — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 
 
 ## Legacy-plus support in 1.15.0
 
-Mode1–7 plus and Mode7 affine/perspective remain supported in this stable SDK. The near8, Q4 geometry, lighting A/B/C, RAM and camera constraints are in [LEGACY-PLUS](LEGACY-PLUS.en.md). The ordinary legacy Mode7 camera-plane `Mode4NearProfile clip` requirement below is not the plus profile: plus requires default/near8/poly. Fast texture sampling and LOD remain Q8-only. Results and regressions are in [current qualification](QUALIFICATION-1.20.1.json).
+Mode1–7 plus and Mode7 affine/perspective remain supported in this stable SDK. The near8, Q4 geometry, lighting A/B/C, RAM and camera constraints are in [LEGACY-PLUS](LEGACY-PLUS.en.md). The ordinary legacy Mode7 camera-plane `Mode4NearProfile clip` requirement below is not the plus profile: plus requires default/near8/poly. Fast texture sampling and LOD remain Q8-only. Results and regressions are in [current qualification](QUALIFICATION-1.21.0.json).
 
-Stable source SDK 1.20.1: [current optimizations](RENDER-OPTIMIZATIONS.en.md), [external inputs](EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+Stable source SDK 1.21.0: [current optimizations](RENDER-OPTIMIZATIONS.en.md), [external inputs](EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
 
 
-Current 1.20.1 source contract. This manual describes the ordinary exporter unless
+Source contract for 1.21.0. This manual describes the ordinary exporter unless
 explicitly stated otherwise; bounded gameplay/configuration/roll/group APIs
 are documented in [GAMEPLAY](GAMEPLAY.en.md). [Documentation index](DOCS.md).
 

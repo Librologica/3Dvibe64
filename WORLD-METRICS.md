@@ -1,6 +1,6 @@
-# 3Dvibe64 world metrics / Metrica del mondo 3Dvibe64 — 1.20.1
+# 3Dvibe64 world metrics / Metrica del mondo 3Dvibe64 — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 
 
@@ -12,7 +12,7 @@ Current 1.12.0 ordinary metric/geometry contract; inherited sections retain thei
 Contratto metrico/geometrico ordinario 1.12.0; sezioni ereditate con profilo/versione dichiarati.
 Current contracts / Contratti correnti: [EN](README.en.md), [IT](README.it.md);
 [gameplay EN](GAMEPLAY.en.md), [gameplay IT](GAMEPLAY.it.md);
-[qualification EN](https://github.com/Librologica/3Dvibe64/releases/tag/v1.13.0), [qualificazione IT](https://github.com/Librologica/3Dvibe64/releases/tag/v1.13.0).
+qualification EN, qualificazione IT.
 
 ## Precision profiles / Profili di precisione — 1.10.0
 
@@ -20,7 +20,7 @@ Q8: byte-index ceilings of 255 disjoint objects/runtime vertices, subject to rea
 Normalized 16: experimental, at most two objects/16 runtime vertices.
 Q8: tetti di codifica di 255 oggetti disgiunti/vertici runtime, con controlli RAM reali.
 Normalized 16: sperimentale, massimo due oggetti/16 vertici runtime.
-See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and [qualification](Q8-QUALIFICATION.md).
+See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and qualification.
 
 Legacy remains the default; the metric/renderer contracts below describe legacy
 unless explicitly stated otherwise. Optional Q8 has a narrower qualified scope,

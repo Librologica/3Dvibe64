@@ -1,14 +1,15 @@
-# Documentation / Documentazione — 1.20.1
+# Documentation / Documentazione — 1.21.0
 
-Stable source SDK 1.20.1. / SDK sorgente stabile 1.20.1.
+Stable source SDK 1.21.0. / SDK sorgente stabile 1.21.0.
 
-[Quick start / Guida rapida](QUICKSTART.md) · [Testing / Verifiche](TESTING.md) · [Release notes / Note](RELEASE-NOTES-1.20.1.en.md)
+[Quick start / Guida rapida](QUICKSTART.md) · [Testing / Verifiche](TESTING.md) · [Release notes / Note](RELEASE-NOTES-1.21.0.en.md)
 
 ## Current contracts / Contratti correnti
 
 | Contract / Contratto | EN | IT |
 |---|---|---|
 | ASSEMBLY-GUIDE | [English](ASSEMBLY-GUIDE.en.md) | [Italiano](ASSEMBLY-GUIDE.it.md) |
+| Dynamic lighting / Illuminazione dinamica | [English](ASSEMBLY-GUIDE.en.md#dynamic-lighting) | [Italiano](ASSEMBLY-GUIDE.it.md#dynamic-lighting) |
 | DEV-NOTES | [English](DEV-NOTES.en.md) | [Italiano](DEV-NOTES.it.md) |
 | GAMEPLAY | [English](GAMEPLAY.en.md) | [Italiano](GAMEPLAY.it.md) |
 | LINE-RASTER | [English](LINE-RASTER.en.md) | [Italiano](LINE-RASTER.it.md) |
@@ -58,8 +59,8 @@ Stable source SDK 1.20.1. / SDK sorgente stabile 1.20.1.
 | ANIMATED-MESH | [English](ANIMATED-MESH.en.md) | [Italiano](ANIMATED-MESH.it.md) |
 | RUNTIME-SCENE | [English](RUNTIME-SCENE.en.md) | [Italiano](RUNTIME-SCENE.it.md) |
 | DYNAMICS | [English](DYNAMICS.en.md) | [Italiano](DYNAMICS.it.md) |
-| RELEASE-NOTES | [English](RELEASE-NOTES-1.20.1.en.md) | [Italiano](RELEASE-NOTES-1.20.1.it.md) |
-| QUALIFICATION | [English](QUALIFICATION-1.20.1.en.md) | [Italiano](QUALIFICATION-1.20.1.it.md) |
+| RELEASE-NOTES | [English](RELEASE-NOTES-1.21.0.en.md) | [Italiano](RELEASE-NOTES-1.21.0.it.md) |
+| QUALIFICATION | [English](QUALIFICATION-1.21.0.en.md) | [Italiano](QUALIFICATION-1.21.0.it.md) |
 
 ## Scope / Perimetro
 
@@ -69,4 +70,6 @@ Gli esempi di API e formato scena sono frammenti documentali, non applicazioni i
 
 ## History / Storico
 
-[Published releases / Release pubblicate](https://github.com/Librologica/3Dvibe64/releases)
+Versioned release notes, AGENTIC reports and old qualification JSON files retain their original identities. They do not state the current publication status. The machine-readable index is [DOCUMENTATION.json](DOCUMENTATION.json); current contracts take precedence over historical proposals.
+
+Note numerate, rapporti AGENTIC e vecchie qualifiche JSON conservano le identità originali. Non rappresentano lo stato di pubblicazione corrente. L’indice leggibile dalle macchine è [DOCUMENTATION.json](DOCUMENTATION.json); i contratti correnti prevalgono sulle proposte storiche.

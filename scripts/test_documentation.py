@@ -55,14 +55,19 @@ def links(files):
 def main():
     load=lambda p:json.loads((ROOT/p).read_text('utf-8-sig'))
     version=(ROOT/'VERSION').read_text().strip()
-    assert version=='1.20.1'
+    assert re.fullmatch(r'\d+\.\d+\.\d+',version)
     package=load('PACKAGE-MANIFEST.json');docs=load('DOCUMENTATION.json')
     release=load('RELEASE.json');development=load('DEVELOPMENT.json')
     assert all(d['version']==version for d in (docs,release,development,package['package'],package['release']))
+    assert release['sourceDevelopment']==development['sourceDevelopment']
+    published=release['publicationStatus']=='published'
+    assert release['publicationStatus'] in ('unpublished','published')
     for data in (release,development,docs,package['release']):
-        assert data['GitHubPublished'] and data['releasePageCreated'] and data['releaseURL']=='https://github.com/Librologica/3Dvibe64/releases/tag/v1.20.1'
-    assert release['classification']=='stable' and release['publicationStatus']=='published'
-    assert release['qualifiedAsStable'] and release['tagCreated'] and release['tag']=='v'+version
+        assert data['GitHubPublished'] is published and data['releasePageCreated'] is published
+        assert data['releaseURL']==(f"https://github.com/Librologica/3Dvibe64/releases/tag/v{version}" if published else None)
+    assert release['classification']=='stable' and release['stable']
+    assert release['plannedTag']=='v'+version and release['tagCreated'] is published
+    assert release['tag']==('v'+version if published else None)
     assert not package['package']['prerelease'] and not package['package']['precompiledPrograms']
     assert docs['locales']==['en','it'] and docs['publication']=='stable source SDK'
     names={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file()}
@@ -76,7 +81,7 @@ def main():
     assert not [n for n in names if Path(n).suffix.lower() in banned]
     assert not any((ROOT/n).exists() for n in ('examples','validation','demos','artifacts'))
     content_version=docs.get('contentVersion',version)
-    assert content_version in (version,)
+    assert content_version in (version,release['sourceDevelopment'],version.split('-')[0])
     pairs=docs['currentPairs']+docs['developmentPairs']
     for pair in pairs:
         for language in ('en','it'):
@@ -127,7 +132,15 @@ def main():
         for token in ['-DistanceFade','-DistanceFadeStart','-DistanceFadeEnd','--distance-fade','--fade-start','--fade-end','distanceFade','TextureLOD','TextureLODNear','TextureLODFar','32767','2449','Mode8','Mode7','Q8']:
             assert token in text,(lang,token)
     assert set(re.findall(r'```(?:json|powershell)\n(.*?)\n```',(ROOT/'DISTANCE-FADE.en.md').read_text('utf-8'),re.S))==set(re.findall(r'```(?:json|powershell)\n(.*?)\n```',(ROOT/'DISTANCE-FADE.it.md').read_text('utf-8'),re.S))
-    print(f'STABLE DOCUMENTATION PASS; {len(pairs)} bilingual pairs, {count} local links, {len(names)} source files')
+    for language in ('en','it'):
+        text=read(f'ASSEMBLY-GUIDE.{language}.md')
+        anchor=text.index('<a id="dynamic-lighting">')
+        section=text[anchor:text.index('\n## ',text.index('\n## ',anchor)+1)]
+        for field in ('dynamicLighting','position','endPosition','stepTicks','range','strength','ambient',
+                      'shadows','casters','spot','direction','halfAngle','attach','volumetric','fadeGroups',
+                      'structural','dl_position','dl_direction'):
+            assert f'`{field}`' in section or f'"{field}"' in section,(language,field)
+    print(f'RELEASE DOCUMENTATION PASS; {len(pairs)} bilingual pairs, {count} local links, {len(names)} source files')
 
 
 if __name__=='__main__':main()

@@ -1,5 +1,5 @@
-# 3Dvibe64 1.20.1 source SDK
+# 3Dvibe64 1.21.0 source SDK
 
-Preserve this stable source snapshot. Use a separate workspace for development, builds and native measurements.
+Preserve the stable runtime source snapshot. Work on development builds and profiling in a separate workspace. Keep generated programs, external scenes, user inputs, benchmark drivers and raw measurements outside the source distribution.
 
-Use the public API contracts and qualification records in [DOCS.md](DOCS.md). Keep generated programs, user inputs, raw emulator data and build logs outside the source distribution. Run the correctness checks in [TESTING.md](TESTING.md).
+Use the public contracts in [DOCS.md](DOCS.md) and run the correctness checks in [TESTING.md](TESTING.md). Publication status comes from [RELEASE.json](RELEASE.json).

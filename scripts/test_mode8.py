@@ -115,7 +115,7 @@ for family in FAMILIES:
                     assert r1['prgSHA256']==r2['prgSHA256']
                     if not suffix:
                         mode8=manifest['mode8']
-                        development=mode8.get('releaseReferenceBuilds')
+                        development=mode8.get('developmentReferenceBuilds')
                         if development:
                             assert development['version']==(ROOT/'VERSION').read_text(encoding='utf-8-sig').strip()
                             refs=[r for r in development['builds'] if r['distanceFade']=='off']

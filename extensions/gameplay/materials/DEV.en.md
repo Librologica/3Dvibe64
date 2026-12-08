@@ -1,10 +1,10 @@
-# MAT-01 — mixed surfaces, 1.20.1
+# MAT-01 — mixed surfaces, 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](../../../QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](../../../QUALIFICATION-1.21.0.en.md).
 
 
 
-Stable source SDK 1.20.1: [current optimizations](../../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+Stable source SDK 1.21.0: [current optimizations](../../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
 
 
 Current 1.20.1 distribution ships the reusable module only. New demo projects/assets are excluded. Source captures, checkpoint numbers and native measurements below describe historical external proofs. Native project builds require explicit `--project-source`; see the [integration guide](../../../GAMEPLAY.en.md).
@@ -41,6 +41,6 @@ including partial edges, rising/falling levels and one-pixel spans; native
 views check UI/clipping and the texture-only control reproduces the imported
 checkpoint. Matched full-route native FPS/evidence is retained externally.
 
-[Italiano](DEV.it.md) · [Release notes](https://github.com/Librologica/3Dvibe64/releases/tag/v1.12.0)
+[Italiano](DEV.it.md) · Release notes
 
 Native correctness and performance checks of a gameplay project require external tools and inputs with matching PRG/symbols; that driver is not included. See [testing](../../../TESTING.en.md).

@@ -1,6 +1,8 @@
-# Manuale pratico per creare demo e PRG con 3Dvibe64 usando Codex — 1.20.1
+# Manuale pratico per creare demo e PRG con 3Dvibe64 usando Codex — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
+
+Il profilo opzionale Mode 6 legge [dynamicLighting](ASSEMBLY-GUIDE.it.md#dynamic-lighting) dalla scena. Usa una luce puntiforme per le ombre dure generiche. Seleziona spot, aggancio alla camera o campioni volumetrici secondo l’effetto richiesto.
 
 
 
@@ -14,21 +16,21 @@ parametro per un output esterno nuovo. I file descritti sotto sono generati,
 non file precompilati distribuiti con questo SDK.
 
 
-## SDK sorgente stabile 1.20.1
+## SDK di sviluppo 1.20.1
 
-`-Precision legacy-plus` supporta Mode1–7 con geometria Q4 e camera più fine, incluse texture Mode7 affini/prospettiche. Richiede walkLite, normal160×100, high-basic-v2 e -NoFpsOverlay; clipping poligonale near8/schermo. Legacy predefinita e Q8 esplicito conservano i propri contratti. Vedere [legacy-plus](LEGACY-PLUS.it.md) e [qualifica corrente](QUALIFICATION-1.20.1.json). SDK sorgente stabile. Solo scene/asset esterni.
-
-
-SDK sorgente stabile 1.20.1: [ottimizzazioni correnti](RENDER-OPTIMIZATIONS.it.md), [input esterni](EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+`-Precision legacy-plus` supporta Mode1–7 con geometria Q4 e camera più fine, incluse texture Mode7 affini/prospettiche. Richiede walkLite, normal160×100, high-basic-v2 e -NoFpsOverlay; clipping poligonale near8/schermo. Legacy predefinita e Q8 esplicito conservano i propri contratti. Vedere [legacy-plus](LEGACY-PLUS.it.md) e [qualifica corrente](QUALIFICATION-1.21.0.json). SDK sorgente stabile. Solo scene/asset esterni.
 
 
-Contratto sorgente corrente 1.20.1. Il manuale descrive l'exporter ordinario
+SDK sorgente stabile 1.21.0: [ottimizzazioni correnti](RENDER-OPTIMIZATIONS.it.md), [input esterni](EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+
+
+Contratto sorgente della 1.21.0. Il manuale descrive l'exporter ordinario
 salvo indicazione esplicita; API delimitate gameplay/configurazione/roll/gruppi
 in [GAMEPLAY](GAMEPLAY.it.md). [Indice documentazione](DOCS.md).
 
 ## Distribuzione di soli sorgenti
 
-Questa distribuzione stabile contiene solo sorgenti. Non contiene demo o esempi, neppure quelli preesistenti. Fornire scene e asset esterni e, quando richiesto, `--project-source` esplicito. Restano inclusi renderer e moduli gameplay riutilizzabili. Vedere [input esterni](EXTERNAL-INPUTS.it.md), [ottimizzazioni](RENDER-OPTIMIZATIONS.it.md) e [qualificazione](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0).
+Questa distribuzione stabile contiene solo sorgenti. Non contiene demo o esempi, neppure quelli preesistenti. Fornire scene e asset esterni e, quando richiesto, `--project-source` esplicito. Restano inclusi renderer e moduli gameplay riutilizzabili. Vedere [input esterni](EXTERNAL-INPUTS.it.md), [ottimizzazioni](RENDER-OPTIMIZATIONS.it.md) e qualificazione.
 
 ## Precision profiles / Profili di precisione — 1.10.0
 
@@ -36,7 +38,7 @@ Q8: byte-index ceilings of 255 disjoint objects/runtime vertices, subject to rea
 Normalized 16: experimental, at most two objects/16 runtime vertices.
 Q8: tetti di codifica di 255 oggetti disgiunti/vertici runtime, con controlli RAM reali.
 Normalized 16: sperimentale, massimo due oggetti/16 vertici runtime.
-See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and [qualification](Q8-QUALIFICATION.md).
+See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and qualification.
 
 Legacy remains the default; the metric/renderer contracts below describe legacy
 unless explicitly stated otherwise. Optional Q8 has a narrower qualified scope,

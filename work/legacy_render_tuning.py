@@ -500,7 +500,42 @@ def original_source(s):
         assert s.count(r['new'])==1,('GR17_RESTORE',r['name'])
         s=s.replace(r['new'],r['old'],1)
     return s
-def patch(s, coordinate_lookup=False, inline_material=False):
+def biased_integer_bounds(kernel):
+    """Use carry to advance the exact edge; handle its last row only once."""
+    setup = 'gr23_quotient:\n sta errhi\n lda #0\n sta errlo\n'
+    assert kernel.count(setup) == 1
+    kernel = kernel.replace(setup, 'gr23_quotient:\n sta errhi\n lda #0\n sec\n sbc dyval\n sta errlo\n')
+    for direction, first, last in (('positive', 'left', 'right'), ('negative', 'right', 'left')):
+        loop = f'gr23_rows_{direction}_loop'
+        side = f'gr23_{direction}'
+        entry = f'{loop}:\n lda xcur\n'
+        error = (f'{side}_{first}:\n cpx spanw\n beq {side}_{last}\n clc\n lda errlo\n'
+                 f' adc dxabs\n bcs {side}_correct\n cmp dyval\n bcc {side}_no_correct\n{side}_correct:\n')
+        next_row = f'{side}_next:\n cpx spanw\n beq gr23_done\n inx\n jmp {loop}\n'
+        no_correction = f'{side}_no_correct:\n sta errlo\n clc\n'
+        assert all(kernel.count(block) == 1 for block in (entry, error, next_row, no_correction))
+        kernel = kernel.replace(entry, f'{loop}:\n cpx spanw\n beq gr46_bounds_last\n lda xcur\n')
+        kernel = kernel.replace(error, f'{side}_{first}:\n clc\n lda errlo\n adc dxabs\n'
+                                f' bcc {side}_no_correct\n{side}_correct:\n')
+        kernel = kernel.replace(no_correction, f'{side}_no_correct:\n sta errlo\n')
+        kernel = kernel.replace(f'{side}_{last}:\n lda xcur\n', f'{side}_{last}:\n')
+        kernel = kernel.replace(next_row, f'{side}_next:\n inx\n jmp {loop}\n')
+    # The current row's X coordinate is still in A after either advance.
+    # Restore the public error and overflow flag before emitting the final point.
+    end = 'gr23_diagonal:\n'
+    assert kernel.count(end) == 1
+    return kernel.replace(end, '''gr46_bounds_last:
+ php
+ clc
+ lda errlo
+ adc dyval
+ sta errlo
+ plp
+ jmp gr23_point_rows_loop
+''' + end)
+
+
+def patch(s, coordinate_lookup=False, inline_material=False, fast_partial=False, fast_bounds=False):
     s=original_source(s);replacements=[];info=dict(applied=False,material=False,shadeEdges=False,outline=False,sampler=False,newRAMVariables=0,newRAMTables=0,extraPeakDataStackBytes=0)
     def replace(name,old,new):
         nonlocal s
@@ -941,6 +976,10 @@ gr17_fill_entry_hi:
                 kernel = kernel.replace(' inc ycur\n', ' inx\n')
                 kernel = kernel.replace('gr23_done:\n rts\n',
                                         'gr23_done:\n stx ycur\n txa\n cmp spanw\n rts\n', 1)
+                if fast_bounds:
+                    kernel=biased_integer_bounds(kernel)
+                    info.update(integerBoundsBiasedError=True,
+                                extraPeakDataStackBytes=max(1,info['extraPeakDataStackBytes']))
                 if 'WIRE_RENDER_ENABLE = $00' in s and 'MODE5_POLYGON_OUTLINE = $00' in s:
                     new=kernel.replace('gr23_bounds_entry:\n','trace_edge_convex:\n',1)
                 else:
@@ -1101,7 +1140,7 @@ gr23os_distinct_bytes:
                 assert replace(name,before,after)
             info['inlineMaterialChecks']=len(checks)
     from legacy_gouraud_zp import plan
-    changes,block,details=plan(s)
+    changes,block,details=plan(s,fast_partial=fast_partial)
     for name,old,new in changes:assert replace(name,old,new)
     s+=block;info.update(details)
     from legacy_mode7_edge_bias import plan as edge_bias_plan

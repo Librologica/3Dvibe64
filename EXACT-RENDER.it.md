@@ -1,6 +1,6 @@
-# Ottimizzazioni del rendering esatto — 1.20.1
+# Ottimizzazioni del rendering esatto — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
 
 
 
@@ -38,7 +38,7 @@ Usare la normale sintassi `-GraphicsMode 4` negli script. Opzioni e kernel nativ
 
 ## Verifica e promozione
 
-La [qualifica](https://github.com/Librologica/3Dvibe64/releases/tag/v1.15.1) separa FPS nativi conservati, verifiche matematiche/callback e default ereditati. Confrontare input, target, warm-up e percorso identici prima/dopo. Verificare immagini e celle materiali, clipping/near, vertici condivisi, pannelli degeneri/autointersecanti, arrotondamento signed, divisori larghi, riporti e passaggi di pagina. Sulle scene limitate dalla CPU partire dall'aritmetica; PAL puo limitare le nuove viste visibili a circa50,125/s. La promozione stabile e la pubblicazione GitHub sono completate.
+La qualifica separa FPS nativi conservati, verifiche matematiche/callback e default ereditati. Confrontare input, target, warm-up e percorso identici prima/dopo. Verificare immagini e celle materiali, clipping/near, vertici condivisi, pannelli degeneri/autointersecanti, arrotondamento signed, divisori larghi, riporti e passaggi di pagina. Sulle scene limitate dalla CPU partire dall'aritmetica; PAL puo limitare le nuove viste visibili a circa50,125/s. La promozione stabile e la pubblicazione GitHub sono completate.
 
 La fusione automatica dei fan richiede inoltre un unico materiale/riflettivita attivo, nessuna tabella di pigmenti fissi per faccia e nessuna politica di proprieta delle celle VIC. Le facce con palette miste mantengono il fan originale; l'API esplicita per bounds di coppie resta disponibile nel contratto del chiamante. La cache degli intervalli materiali dimentica gli intervalli disconnessi senza riempire o memorizzare le celle nel mezzo.
 

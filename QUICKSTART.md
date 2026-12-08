@@ -1,5 +1,5 @@
-# Quick start / Guida rapida — 1.20.1
+# Quick start / Guida rapida — 1.21.0
 
 [English](QUICKSTART.en.md) · [Italiano](QUICKSTART.it.md)
 
-Unpublished source development SDK. / SDK sorgente stabile.
+Stable source SDK. / SDK sorgente stabile.

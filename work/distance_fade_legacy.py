@@ -55,6 +55,9 @@ def main():
         for name in old_parts:
             old_parts[name]=old_parts[name].replace('.cerror * > $a000,"Mode1 plus helpers overlap high code"','; Original Mode1 aggregate bound replaced by per-part allocation guards.')
         base,parts=adapt(base,old_parts,c)
+        if 'DL_GROUP_FADE = 1' in base:
+            from dynamic_light import connect_distance_fade
+            base,parts=connect_distance_fade(base,parts)
         base,parts=wire_writers(base,parts)
         with tempfile.TemporaryDirectory(prefix='3dvibe64-fade-plus-') as tmp:
             result=_allocate(plus_attach(base,parts),a.assembler,tmp)

@@ -1,6 +1,6 @@
-# Legacy-plus — 1.20.1
+# Legacy-plus — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 Optional distance fade in Modes1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Mode7 texture LOD stays independent. See [complete contract](DISTANCE-FADE.en.md).
 
@@ -47,4 +47,4 @@ Camera-forward depth must stay **8–256WU inclusive** after near clipping. `ps_
 
 ## Qualification
 
-[Native comparison and limitations](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0) · [machine-readable evidence](QUALIFICATION-1.14.0.json) · [testing](TESTING.md). The final delivered builds must match the measured PRG hashes before reusing their FPS. PAL Turbo6510×64, safe, silent; complete routes after warm-up. No new NTSC or physical-hardware claim. The original1.13.0 Mode2 report remains [historical](https://github.com/Librologica/3Dvibe64/releases/tag/v1.13.0), not a measurement of other scenes.
+Native comparison and limitations · machine-readable evidence · [testing](TESTING.md). The final delivered builds must match the measured PRG hashes before reusing their FPS. PAL Turbo6510×64, safe, silent; complete routes after warm-up. No new NTSC or physical-hardware claim. The original1.13.0 Mode2 report remains historical, not a measurement of other scenes.

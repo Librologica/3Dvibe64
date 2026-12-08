@@ -1,6 +1,8 @@
-# Guida rapida — 1.20.1
+# Guida rapida — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
+
+Per le ombre dinamiche, parti dalla configurazione puntiforme in [Illuminazione dinamica](ASSEMBLY-GUIDE.it.md#dynamic-lighting). La guida tratta anche spot mondo, torcia della camera e interruttore volumetrico.
 
 Dissolvenza a distanza opzionale nelle modalità1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Il LOD texture Mode7 resta indipendente. Vedere il [contratto completo](DISTANCE-FADE.it.md).
 

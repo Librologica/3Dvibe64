@@ -1,6 +1,6 @@
-# Gameplay source modules — 1.20.1
+# Gameplay source modules — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 Optional distance fade in Modes1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Mode7 texture LOD stays independent. See [complete contract](DISTANCE-FADE.en.md).
 
@@ -15,7 +15,7 @@ This stable source distribution contains sources only. No demos or examples are 
 preexisting ones. Supply your own scenes/assets and explicit external project
 inputs. The renderer and reusable gameplay modules remain included. See
 [external inputs](EXTERNAL-INPUTS.en.md), [optimizations](RENDER-OPTIMIZATIONS.en.md)
-and [qualification](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0).
+and qualification.
 
 | ID | Module | Contract |
 |---|---|---|
@@ -130,7 +130,7 @@ Optional --flat-span-cache / -FlatSpanCache selects exact MAT-01 flat spans. Req
 
 ## 1.15.0 application boundary
 
-Legacy-plus Mode1–7 and Mode7 affine/perspective are stable within the [public plus profile](LEGACY-PLUS.en.md). The private Underworld port uses a different viewport, loader/RAM layout, culling and material/LOD/sampler optimizations; these are not public defaults or a new generic gameplay ABI. The reusable gameplay adapters retain their existing precision/profile restrictions. See [stable promotion scope](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0).
+Legacy-plus Mode1–7 and Mode7 affine/perspective are stable within the [public plus profile](LEGACY-PLUS.en.md). The private Underworld port uses a different viewport, loader/RAM layout, culling and material/LOD/sampler optimizations; these are not public defaults or a new generic gameplay ABI. The reusable gameplay adapters retain their existing precision/profile restrictions. See stable promotion scope.
 
 ## Separate RuntimeScene APIs
 

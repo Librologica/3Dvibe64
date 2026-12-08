@@ -1,6 +1,6 @@
-# Memoria Mode8 — 1.20.1
+# Memoria Mode8 — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
 
 
 I contratti mono/multi mantengono template auto/interactive separati. Il pacchetto
@@ -36,8 +36,12 @@ non misura la RAM totale usata.
 profileStateBytes,planeUnitCacheBytes e l'intervallo semiaperto planeUnitCacheRange.
 Etichette/mappe dell'assembler descrivono il documento realmente compilato.
 [Mode8](MODE8.it.md) · [Formato mappe](MAPS-2.5D.it.md) ·
-[Qualifica corrente](QUALIFICATION-1.20.1.json). MODE8-MEMORY.md è un rapporto storico.
+[Qualifica corrente](QUALIFICATION-1.21.0.json).
 
 La cache profili multi conserva 32 slot e 4096 byte e usa una politica second-chance. I 32 byte di stato aggiuntivo occupano $ca00..$ca1f nella finestra layout_support esistente; la cache per piano da 485 byte resta distinta. Il profilo nullo condiviso usa 128 byte e un helper di 24 byte a $ca20..$cab7; coefficienti e stato occupano complessivamente 608 byte, senza nuovi alias. Template automatici e interattivi condividono questo algoritmo. Guardie, geometria, campionamento lazy, input e presentazione restano quelli dei rispettivi contratti.
 
-Il [registro corrente](QUALIFICATION-1.20.1.json) conserva le identità delle build e le condizioni necessarie per riutilizzare le misure native.
+Il [registro corrente](QUALIFICATION-1.21.0.json) conserva le identità delle build e le condizioni necessarie per riutilizzare le misure native.
+
+## Profilo torcia
+
+Ogni bitmap fisica a `$6000` e `$E000` occupa 8.000 byte. Le due pagine da 1.000 celle della memoria schermo partono da `$4000` e `$CC00`. L’IRQ cambia banco solo a buffer completato. Il profilo usa un colore fisso in Color RAM e mostra la bitmap su tutto il quadro attivo. L’area `$5800–$5EFF` ospita le routine di rendering al posto del font della UI. Il codice basso deve restare sotto `$2F00` e le tabelle del percorso automatico entro `$C600–$C9FF`. Controlla le label della build prima di allocare memoria accanto al renderer. [Profilo torcia](MODE8.it.md#profilo-torcia) · [Qualifica della release](QUALIFICATION-1.21.0.it.md).

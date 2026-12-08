@@ -1,10 +1,10 @@
-# LIGHT-01 — static vertex lighting bake, 1.20.1
+# LIGHT-01 — static vertex lighting bake, 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](../../../QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](../../../QUALIFICATION-1.21.0.en.md).
 
 
 
-Stable source SDK 1.20.1: [current optimizations](../../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+Stable source SDK 1.21.0: [current optimizations](../../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
 
 
 Current 1.20.1 distribution ships the reusable module only. New demo projects/assets are excluded. Source captures, checkpoint numbers and native measurements below describe historical external proofs. Native project builds require explicit `--project-source`; see the [integration guide](../../../GAMEPLAY.en.md).
@@ -53,7 +53,7 @@ rebuilds an identical PRG through explicit levels. Six native camera views
 confine changes to the floor with UI/palette/sampler intact; earlier texture,
 billboard and door cases are repeated. Matched FPS differs only in light data.
 
-[Italiano](LIGHT-DEV.it.md) · [Release notes](https://github.com/Librologica/3Dvibe64/releases/tag/v1.12.0)
+[Italiano](LIGHT-DEV.it.md) · Release notes
 
 ## External adapter build and qualification
 
@@ -67,7 +67,7 @@ python -B work/build-gameplay.py --profile static-light --out ../builds/light-de
 ```
 
 Run only with compatible external inputs, toolchain and VICE. Current core
-qualification is in [1.20.0](../../../QUALIFICATION-1.20.1.en.md); checkpoint
+qualification is in [1.20.0](../../../QUALIFICATION-1.21.0.en.md); checkpoint
 measurements in this module document remain historical and profile-limited.
 
 Native correctness and performance checks of a gameplay project require external tools and inputs with matching PRG/symbols; that driver is not included. See [testing](../../../TESTING.en.md).

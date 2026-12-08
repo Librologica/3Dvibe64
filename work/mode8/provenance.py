@@ -8,8 +8,11 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest().upper()
 
 def identity(build,standard,qualification=None):
     build=Path(build)
+    settings=build/'build.json'
+    bitmap_only=json.loads(settings.read_text(encoding='utf-8-sig')).get('lighting',{}).get('mode')=='torch'
+    font_digest=None if bitmap_only else sha(build/'font.bin')
     return dict(programSHA256=sha(build/'3Dvibe64.prg'),sceneSHA256=sha(build/'scene.json'),
-                buildSettingsSHA256=sha(build/'build.json'),fontSHA256=sha(build/'font.bin'),
+                buildSettingsSHA256=sha(settings),fontSHA256=font_digest,
                 labelsSHA256=sha(build/'labels.txt'),standard=standard,
                 target='x64sc stock 6510',qualification=qualification or {})
 

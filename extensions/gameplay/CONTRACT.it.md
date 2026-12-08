@@ -1,10 +1,10 @@
-# Contratto sorgente billboard delimitato — 1.20.1
+# Contratto sorgente billboard delimitato — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](../../QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](../../QUALIFICATION-1.21.0.it.md).
 
 
 
-SDK sorgente stabile 1.20.1: [ottimizzazioni correnti](../../RENDER-OPTIMIZATIONS.it.md), [input esterni](../../EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+SDK sorgente stabile 1.21.0: [ottimizzazioni correnti](../../RENDER-OPTIMIZATIONS.it.md), [input esterni](../../EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
 
 
 La distribuzione conserva `billboards/masked.py`, `outlined.py`, `scene.py`

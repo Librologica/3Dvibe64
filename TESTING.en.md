@@ -1,6 +1,6 @@
-# Testing — 1.20.1
+# Testing — 1.21.0
 
-Unpublished development SDK. Correctness tests are included; demos, benchmark suites and drivers are not distributed. Install Python 3, PowerShell 7, 64tass and `requirements-tests.txt` dependencies externally. Run from a clean extraction with Python assertions enabled:
+Stable source SDK. Correctness tests are included; demos, benchmark suites and drivers are not distributed. Install Python 3, PowerShell 7, 64tass and `requirements-tests.txt` dependencies externally. Run from a clean extraction with Python assertions enabled:
 
 ```powershell
 $env:TASS64_EXE='C:/tools/64tass.exe'
@@ -21,10 +21,17 @@ python -B scripts/test_sphere_impostors.py --build C:/qa/sphere-work --out C:/qa
 
 AnimatedMesh requires `3Dvibe64.asm`, `raw.prg` (unrelocated 64tass memory image) and numeric `labels.txt` from the same compilation; a packed launcher cannot replace the raw image. CPU replays verify correctness, never native FPS.
 
+<a id="dynamic-lighting-checks"></a>
+## Dynamic lighting checks
+
+Use an external Mode 6 scene and the build in the [assembly guide](ASSEMBLY-GUIDE.en.md#dynamic-lighting). At matching camera and lamp poses, compare a point light with shadows off and on. Check that the shadow moves on both the floor and wall and stays inside the visible receiver. Compare the same spot with volumetric samples off and on. Check a camera-mounted spot, an ordinary point light, and zero coverage for both detail and structural casters. A build with the feature selector absent is the compatibility control.
+
+For native timing use identical scene geometry, camera, light motion, target and sampling window across the selected profiles. Count complete commits with a new state of the light or scene. Keep correctness captures and performance evidence separate. The focused feature checks supplement the frozen SDK performance index.
+
 ## Native performance and promotion
 
 The performance suite remains external. Use VICE Turbo6510 PAL, active SID, no REU, at 1×/20×/64×. Count new complete views and retain commands, options, route, PRG/symbol hashes, emulated clocks, mean FPS and p95/worst intervals. Warp and host time are not emulated-machine speed. Core/fade/interop use 128 warm-up IRQ events (about 2.53–2.55 s actual) and 1024 measured refreshes; many uses 129 events and at least 128 complete PAL periods, then 16384/32768 measured refreshes at 1× or 2048 at 20×/64×, with three many repeats at 64×. These are distinct protocols.
 
-Original measurements can be inherited for documentation/distribution changes only after exact runtime, program, complete numeric-symbol and condition identity. Promotion records zero new FPS runs and preserves existing blocks. Renderer changes require fresh native timing. Do not adjust frozen scenes, anchors, weights or quality to improve the index. No new NTSC or hardware qualification.
+Reuse measurements only when the program, all numeric symbols and the acquisition protocol match. Measure changed programs in a paired native run. The qualification ledger identifies the cases, emulator and multipliers for each result.
 
-[Qualification / Qualifica](QUALIFICATION-1.20.1.json) · [Docs](DOCS.md)
+[Qualification / Qualifica](QUALIFICATION-1.21.0.json) · [Docs](DOCS.md)

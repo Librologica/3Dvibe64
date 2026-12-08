@@ -1,5 +1,5 @@
-# Testing / Verifiche — 1.20.1
+# Testing / Verifiche — 1.21.0
 
 [English](TESTING.en.md) · [Italiano](TESTING.it.md)
 
-Unpublished source development SDK. / SDK sorgente stabile.
+Stable source SDK. / SDK sorgente stabile.

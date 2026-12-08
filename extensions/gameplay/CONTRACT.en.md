@@ -1,10 +1,10 @@
-# Bounded billboard source contract — 1.20.1
+# Bounded billboard source contract — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](../../QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](../../QUALIFICATION-1.21.0.en.md).
 
 
 
-Stable source SDK 1.20.1: [current optimizations](../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+Stable source SDK 1.21.0: [current optimizations](../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
 
 
 The distribution retains `billboards/masked.py`, `outlined.py`, `scene.py`

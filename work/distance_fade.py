@@ -215,7 +215,7 @@ df_face_level:
     def patch(s):
         for p in pointers:s=s.replace(f' sta ({p}),y\n',f' jsr df_store_{p}\n')
         return s.replace(' jsr df_store_ptr0lo\n jsr df_store_ptr1lo\n',' jsr df_store_pair\n')
-    source=patch(source);parts={n:patch(s) for n,s in parts.items()}
+    source=patch(source);parts={n:patch(s) if n!="er_dynamic_volume" else s for n,s in parts.items()}
     parts['distance_control']=code
     # Split independent arithmetic/axis chunks to retain the existing bounded allocator.
     cls=classifier(c);square=cls[cls.index('df_square_add:'):]

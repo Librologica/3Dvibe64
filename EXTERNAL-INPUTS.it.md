@@ -1,6 +1,8 @@
-# Input esterni — 1.20.1
+# Input esterni — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
+
+Le scene esterne Mode 6 possono dichiarare [dynamicLighting](ASSEMBLY-GUIDE.it.md#dynamic-lighting). La scena fornisce la mesh, le opzioni della luce e gli eventuali gruppi di dissolvenza.
 
 
 

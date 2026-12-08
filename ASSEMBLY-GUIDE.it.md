@@ -1,10 +1,113 @@
-# 3Dvibe64 — Guida per il programmatore assembly — 1.20.1
+# 3Dvibe64 — Guida per il programmatore assembly — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
 
 Dissolvenza a distanza opzionale nelle modalità1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Il LOD texture Mode7 resta indipendente. Vedere il [contratto completo](DISTANCE-FADE.it.md).
 
 
+
+<a id="dynamic-lighting"></a>
+## Illuminazione dinamica in Mode 6
+
+Aggiungi alla radice di una scena esterna l’oggetto `dynamicLighting` per
+usare una luce puntiforme di portata finita. Movimento nello spazio,
+cono spot, ombre dure e campioni volumetrici si selezionano separatamente.
+Omettendo l’oggetto si usa l’illuminazione ordinaria. Nell’oggetto, il
+default è una luce puntiforme ferma con ombre e volumetria spente. Lo spot
+agganciato alla camera funziona come torcia in prima persona.
+
+| Campo | Default | Contratto |
+|---|---|---|
+| `position` | `[0,0,0]` | Posizione iniziale in unità mondo intere, da −64 a 63 per asse |
+| `endPosition` | Posizione iniziale | Estremo opzionale nello stesso dominio. La luce percorre il segmento nei due sensi, avanzando di un’unità sull’asse dominante a ogni passo |
+| `stepTicks` | `3` | 1–255 tick di simulazione per passo. Richiede estremi distinti |
+| `range` | `96` | 8–127 unità mondo di distanza Manhattan per l’attenuazione sulle superfici |
+| `strength` | `32` | 1–32. Scala il contributo diretto al Gouraud |
+| `ambient` | `0` | 0–16. Shade base dei vertici fuori dalla luce diretta. La passata d’ombra scrive l’inchiostro di sfondo sulle parti occluse del ricevitore |
+| `shadows` | `false` | Booleano. Proietta ombre dure dalla posizione corrente della luce |
+| `casters` | Tutte le facce | Lista opzionale di indici di faccia distinti a base zero con ombre attive |
+| `spot` | Omesso | Oggetto con `direction` e `halfAngle` per una luce mondo, oppure `attach: "camera"` e `halfAngle` opzionale |
+| `volumetric` | `false` | Booleano. Attiva campioni sparsi di diffusione nello spazio 3D |
+| `fadeGroups` | `[]` | Fino a 15 gruppi con soglie Distance Fade ordinarie. Ogni gruppo ha `faces`, `origin` e `structural` opzionale |
+
+Per uno spot mondo, `direction` è un vettore non nullo di tre interi tra
+−127 e 127. Il builder lo normalizza. La direzione predefinita è in avanti.
+`halfAngle` è un intero da 10 a 70 gradi, con default 45. `attach` vale
+`"world"` per impostazione predefinita. Lo spot della camera usa posizione
+dell’occhio, yaw e pitch. In questo caso ometti `position`, `endPosition`,
+`stepTicks` e `direction`. Fuori dal dominio delle coordinate native della
+camera, il contributo diretto e le passate opzionali vengono sospesi.
+Posizioni, direzioni e origini seguono l’`axisConvention` esplicita della
+scena. Usa `engine-y-up` per X/altezza/profondità o `world-z-up` per
+X/profondità/altezza.
+
+La configurazione sotto abilita le ombre dinamiche con luce puntiforme e
+volumetria spenta. Aggiungi `"spot": {"direction": [0,-1,2], "halfAngle": 50}`
+per uno spot mondo inclinato verso il basso in `engine-y-up`. Per la torcia,
+sostituisci i campi di posizione e moto con
+`"spot": {"attach": "camera", "halfAngle": 50}`. Imposta `volumetric` a
+`true` con entrambi i tipi di luce, con ombre attive o spente.
+
+```json
+{
+  "dynamicLighting": {
+    "position": [-16, 20, 0],
+    "endPosition": [16, 20, 0],
+    "stepTicks": 3,
+    "shadows": true,
+    "volumetric": false
+  }
+}
+```
+
+Compila da una copia di lavoro esterna dello SDK con una tua scena.
+
+```powershell
+pwsh -NoProfile -File work/build-3Dvibe64.ps1 -SceneFile ../inputs/scene.json -Precision legacy-plus -GraphicsMode 6 -CameraMode walkLite -CameraViewport normal -MemoryLayout high-basic-v2 -Quality fast -Projection extended-table -ExplorerClipMode near -ExplorerNearCrossMode poly -FramePresentation safe -VideoStandard pal -NoFpsOverlay -SkipCmdUpdate
+```
+
+Usa un’unica istanza visibile di mesh mondo statica, all’origine, con
+rotazione zero e scala unitaria. Le coordinate native X/Y/Z dei vertici
+devono rientrare in −64..63. Usa normali dure allineate agli assi
+(`gouraud.creaseAngle: 0`). Con le ombre attive usa quad rettangolari
+allineati agli assi, al massimo 100 facce e 246 vertici geometrici, entro
+i limiti di RAM e del Gouraud esistente. Modella pavimenti, pareti e porte
+come poligoni. Il profilo usa un’unica sorgente in `dynamicLighting` e
+rifiuta la lista concorrente `lights`, l’include `graphicEffect` e la geometria
+RuntimeScene/AnimatedMesh/timeline. Cono e attenuazione si calcolano ai
+vertici di shading e si interpolano in Gouraud. Suddividi le superfici
+grandi per definire meglio i fasci stretti. La passata d’ombra ritaglia la
+proiezione di ciascun proiettore al ricevitore visibile. La volumetria
+proietta campioni sparsi e usa i bucket di profondità dei poligoni. La
+visibilità è approssimata alla risoluzione del bucket. I campioni usano gli
+slot della palette VIC-II e ignorano le occlusioni sulla tratta tra luce e
+campione.
+
+Con `fadeGroups`, attiva anche `distanceFade.mode: "dither"` o usa
+`-DistanceFade dither`. Assegna liste di facce disgiunte e non vuote con
+indici a base zero. Le origini usano coordinate intere di scena in −64..63.
+Le facce non assegnate hanno copertura piena. Le facce assegnate usano la
+copertura del gruppo e smettono di proiettare ombre a copertura zero.
+Imposta `"structural": true` perché un gruppo continui a bloccare la luce
+durante la dissolvenza delle sue superfici. Senza gruppi vale il Distance
+Fade ordinario per oggetto. La volumetria segue il suo campionamento
+spaziale.
+
+L’ASM generato espone `dl_position` (tre coordinate native intere con
+segno) e `dl_direction` (tre componenti native Q6 con segno). Le
+applicazioni possono aggiornare questi campi tra due viste per una luce
+mondo. Mantieni la posizione in −64..63 e la direzione normalizzata.
+L’aggancio alla camera e il moto dichiarato pubblicano i propri valori.
+Le aree di lavoro dello shading e del painter vanno usate in modo
+sincrono dal loop principale. Combinazioni e layout RAM non supportati
+provocano un errore in compilazione. Misura gli FPS nativi con la scena,
+il movimento e le opzioni effettivamente usati. Il profilo opzionale installa
+i vettori IRQ e NMI in RAM, quindi rende disponibile `$e000`–`$fff9`
+escludendo il KERNAL. I/O e vettori restano riservati. In VICE usa
+l’iniezione diretta del PRG (`-autostartprgmode 1`). Ometti
+`-SkipCmdUpdate` per generare il launcher `work/run-3Dvibe64-vice.cmd`
+del PRG compilato. [Verifiche](TESTING.it.md#dynamic-lighting-checks) ·
+[Distance Fade](DISTANCE-FADE.it.md).
 
 ## Copia di lavoro e output
 
@@ -16,21 +119,21 @@ parametro per un output esterno nuovo. I file descritti sotto sono generati,
 non file precompilati distribuiti con questo SDK.
 
 
-## SDK sorgente stabile 1.20.1
+## SDK di sviluppo 1.20.1
 
-`-Precision legacy-plus` supporta Mode1–7 con geometria Q4 e camera più fine, incluse texture Mode7 affini/prospettiche. Richiede walkLite, normal160×100, high-basic-v2 e -NoFpsOverlay; clipping poligonale near8/schermo. Legacy predefinita e Q8 esplicito conservano i propri contratti. Vedere [legacy-plus](LEGACY-PLUS.it.md) e [qualifica corrente](QUALIFICATION-1.20.1.json). SDK sorgente stabile. Solo scene/asset esterni.
-
-
-SDK sorgente stabile 1.20.1: [ottimizzazioni correnti](RENDER-OPTIMIZATIONS.it.md), [input esterni](EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+`-Precision legacy-plus` supporta Mode1–7 con geometria Q4 e camera più fine, incluse texture Mode7 affini/prospettiche. Richiede walkLite, normal160×100, high-basic-v2 e -NoFpsOverlay; clipping poligonale near8/schermo. Legacy predefinita e Q8 esplicito conservano i propri contratti. Vedere [legacy-plus](LEGACY-PLUS.it.md) e [qualifica corrente](QUALIFICATION-1.21.0.json). SDK sorgente stabile. Solo scene/asset esterni.
 
 
-Contratto sorgente corrente 1.20.1. Il manuale descrive l'exporter ordinario
+SDK sorgente stabile 1.21.0: [ottimizzazioni correnti](RENDER-OPTIMIZATIONS.it.md), [input esterni](EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+
+
+Contratto sorgente della 1.21.0. Il manuale descrive l'exporter ordinario
 salvo indicazione esplicita; API delimitate gameplay/configurazione/roll/gruppi
 in [GAMEPLAY](GAMEPLAY.it.md). [Indice documentazione](DOCS.md).
 
 ## Distribuzione di soli sorgenti
 
-Questa distribuzione stabile contiene solo sorgenti. Non contiene demo o esempi, neppure quelli preesistenti. Fornire scene e asset esterni e, quando richiesto, `--project-source` esplicito. Restano inclusi renderer e moduli gameplay riutilizzabili. Vedere [input esterni](EXTERNAL-INPUTS.it.md), [ottimizzazioni](RENDER-OPTIMIZATIONS.it.md) e [qualificazione](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0).
+Questa distribuzione stabile contiene solo sorgenti. Non contiene demo o esempi, neppure quelli preesistenti. Fornire scene e asset esterni e, quando richiesto, `--project-source` esplicito. Restano inclusi renderer e moduli gameplay riutilizzabili. Vedere [input esterni](EXTERNAL-INPUTS.it.md), [ottimizzazioni](RENDER-OPTIMIZATIONS.it.md) e qualificazione.
 
 ## Mode 7 veloce — 1.7.0
 
@@ -47,7 +150,7 @@ Q8: byte-index ceilings of 255 disjoint objects/runtime vertices, subject to rea
 Normalized 16: experimental, at most two objects/16 runtime vertices.
 Q8: tetti di codifica di 255 oggetti disgiunti/vertici runtime, con controlli RAM reali.
 Normalized 16: sperimentale, massimo due oggetti/16 vertici runtime.
-See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and [qualification](Q8-QUALIFICATION.md).
+See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and qualification.
 
 Legacy remains the default; the metric/renderer contracts below describe legacy
 unless explicitly stated otherwise. Optional Q8 has a narrower qualified scope,
@@ -64,7 +167,7 @@ I sei file in `work/mode8/asm/` sono template sorgenti specializzati intenzional
 non dipendenze da output generati. Il builder host istanzia tabelle geometriche
 e navigazione; i kernel qualificati restano distinti.
 Non serve alcuna directory sperimentale storica.
-Leggere [Mode 8](MODE8.it.md), [mappa memoria](MODE8-MEMORY.md) e
+Leggere [Mode 8](MODE8.it.md), [mappa memoria](MODE8-MEMORY.it.md) e
 [contratto mappe](MAPS-2.5D.it.md) prima di modificare il percorso.
 Non applicare a questi kernel a colonne le assunzioni poligonali su clipping,
 normali, riflettività e buffer triangoli. Definire mappe non richiede modifiche ASM.
@@ -804,6 +907,6 @@ Il selettore `-LegacyPlusOptimizations` è distinto da EngineExperiments,dal ras
 
 [Opzioni e profilo](EXACT-RENDER.it.md) · [ABI,materiali,memoria e ripieghi](REUSABLE-RENDER.it.md) · [Stato e supporto](RELEASE-STATUS.it.md). Alcune combinazioni non entrano nei64KB e vengono rifiutate.
 
-Stato privato degli span affini: il percorso C affine ordinario controllato salva/ripristina16 byte privati math/UV esistenti (base4). Il ciclo di fill li prende in prestito una volta per faccia; l’ingresso span autonomo resta protetto. U resta in X nel core chiuso e il sampler usa Y per Q. Nessun nuovo alias globale zero page o tabella persistente. I chiamanti riconosciuti considerano A/flag del fill volatili; helper/chiamanti privati diversi, altri compositori e policy colore VIC conservano il percorso della base. Vedere le [note correnti](QUALIFICATION-1.20.1.it.md) per stack e perimetro di verifica.
+Stato privato degli span affini: il percorso C affine ordinario controllato salva/ripristina16 byte privati math/UV esistenti (base4). Il ciclo di fill li prende in prestito una volta per faccia; l’ingresso span autonomo resta protetto. U resta in X nel core chiuso e il sampler usa Y per Q. Nessun nuovo alias globale zero page o tabella persistente. I chiamanti riconosciuti considerano A/flag del fill volatili; helper/chiamanti privati diversi, altri compositori e policy colore VIC conservano il percorso della base. Vedere le [note correnti](QUALIFICATION-1.21.0.it.md) per stack e perimetro di verifica.
 
-Il campionamento affine compatto conserva il contratto di salvataggio dei16 byte privati. Ink usa la copia U ritirata dopo il trasferimento di U in X; una composizione XOR esatta dei nibble elimina lo spill dell’indice del sampler. Solo chiamanti privati controllati consentono di omettere gli attributi delle righe vuote; le righe consumate inizializzano entrambi gli estremi. La prova del range dei vertici una volta per faccia seleziona lo store interno; negli altri casi restano i confronti originali. Vedere le [note correnti](QUALIFICATION-1.20.1.it.md).
+Il campionamento affine compatto conserva il contratto di salvataggio dei16 byte privati. Ink usa la copia U ritirata dopo il trasferimento di U in X; una composizione XOR esatta dei nibble elimina lo spill dell’indice del sampler. Solo chiamanti privati controllati consentono di omettere gli attributi delle righe vuote; le righe consumate inizializzano entrambi gli estremi. La prova del range dei vertici una volta per faccia seleziona lo store interno; negli altri casi restano i confronti originali. Vedere le [note correnti](QUALIFICATION-1.21.0.it.md).

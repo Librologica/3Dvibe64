@@ -1,10 +1,107 @@
-# 3Dvibe64 — Assembly Programmer's Guide — 1.20.1
+# 3Dvibe64 — Assembly Programmer's Guide — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 Optional distance fade in Modes1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Mode7 texture LOD stays independent. See [complete contract](DISTANCE-FADE.en.md).
 
 
+
+<a id="dynamic-lighting"></a>
+## Dynamic lighting in Mode 6
+
+Add a top-level `dynamicLighting` object to an external scene to use one
+finite-range point light. World-space motion, a spotlight cone, hard shadows
+and volumetric samples are independently selected. Omitting the object selects
+the ordinary lighting path. The default inside the object is a stationary point
+light with shadows and volumetric samples off. A camera-mounted spotlight is the
+first-person flashlight option.
+
+| Field | Default | Contract |
+|---|---|---|
+| `position` | `[0,0,0]` | Start position in integer world units, each axis from −64 to 63 |
+| `endPosition` | Start position | Optional endpoint in the same domain. The light moves to this point and back along a line, one whole-unit step on the dominant axis |
+| `stepTicks` | `3` | 1–255 simulation ticks per step. Supply with distinct endpoints |
+| `range` | `96` | 8–127 world units of Manhattan distance for surface attenuation |
+| `strength` | `32` | 1–32. Scales the direct Gouraud contribution |
+| `ambient` | `0` | 0–16. Base vertex shade outside direct light. The hard shadow pass writes background ink in occluded parts of a receiver |
+| `shadows` | `false` | Boolean. Projects hard shadows from the current light position |
+| `casters` | All faces | Optional list of distinct zero-based face indices with shadows on |
+| `spot` | Omitted | Object with `direction` and `halfAngle` for a world light, or `attach: "camera"` and optional `halfAngle` |
+| `volumetric` | `false` | Boolean. Enables sparse world-space scattering samples |
+| `fadeGroups` | `[]` | Up to 15 groups using ordinary Distance Fade thresholds. Each has `faces`, `origin` and optional `structural` |
+
+For a world spot, `direction` is a nonzero vector of three integers between
+−127 and 127. The builder normalizes it. The default direction is forward.
+`halfAngle` is an integer from 10 to 70 degrees, with a default of 45.
+`attach` defaults to `"world"`. A camera-mounted spot uses the eye position,
+yaw and pitch. Omit `position`, `endPosition`, `stepTicks` and `direction` in
+that case. Direct illumination and its optional passes are suppressed while
+the camera is outside the native coordinate domain. Positions, directions
+and group origins follow the scene's explicit `axisConvention`. Use
+`engine-y-up` for X/height/depth or `world-z-up` for X/depth/height.
+
+The point-light configuration below enables dynamic shadows and keeps
+volumetric samples off. Add `"spot": {"direction": [0,-1,2], "halfAngle": 50}`
+for a downward-tilted world spot in `engine-y-up`. To use the flashlight,
+replace the position and motion fields with
+`"spot": {"attach": "camera", "halfAngle": 50}`. Set `volumetric` to `true`
+for either type of light with or without shadows.
+
+```json
+{
+  "dynamicLighting": {
+    "position": [-16, 20, 0],
+    "endPosition": [16, 20, 0],
+    "stepTicks": 3,
+    "shadows": true,
+    "volumetric": false
+  }
+}
+```
+
+Build from an external SDK working copy and provide your own scene.
+
+```powershell
+pwsh -NoProfile -File work/build-3Dvibe64.ps1 -SceneFile ../inputs/scene.json -Precision legacy-plus -GraphicsMode 6 -CameraMode walkLite -CameraViewport normal -MemoryLayout high-basic-v2 -Quality fast -Projection extended-table -ExplorerClipMode near -ExplorerNearCrossMode poly -FramePresentation safe -VideoStandard pal -NoFpsOverlay -SkipCmdUpdate
+```
+
+Use one visible static world mesh instance at the origin with zero rotation
+and unit scale. Native X/Y/Z geometry coordinates must fit −64..63. Use
+axis-aligned hard normals (`gouraud.creaseAngle: 0`). With shadows on, use
+axis-aligned rectangular quads, at most 100 faces and at most 246 geometry
+vertices, subject to the allocator and the existing Gouraud vertex limits.
+Include floors, walls and doors as polygon geometry. The profile uses one
+light definition in `dynamicLighting` and rejects a concurrent `lights` list,
+`graphicEffect` include or RuntimeScene/AnimatedMesh/timeline geometry. The cone and attenuation
+are evaluated at shade vertices and Gouraud-interpolated. Subdivide large
+receivers to resolve narrow beams. The shadow pass clips each caster's
+projection to the visible receiver. The volumetric pass projects sparse
+scattering samples and uses the polygon painter's depth buckets. It
+approximates visibility at bucket granularity. Its samples use VIC-II palette
+slots and do not account for light-to-sample shadowing.
+
+If you set `fadeGroups`, also enable `distanceFade.mode: "dither"` or pass
+`-DistanceFade dither`. Assign disjoint non-empty face lists with zero-based
+indices. Origins use integer scene coordinates in −64..63. Ungrouped faces
+keep full coverage. A grouped face receives the group's coverage. Its
+shadow casting stops at zero coverage unless the group has
+`"structural": true`. This lets walls continue to block light as their own
+pixels fade. Without groups, the normal object-level Distance Fade contract
+applies. The volumetric pass uses its own spatial sampling.
+
+The generated ASM exposes `dl_position` (three signed whole-unit native
+coordinates) and `dl_direction` (three signed Q6 components in native axes).
+Applications may write these between views for a world light. Keep position in
+−64..63 and direction normalized; the camera mount and configured motion
+publish their own values. Shade and painter scratch are synchronous and belong
+to the main loop. Unsupported configurations and memory layouts fail during
+build. Inspect native frame rates with the exact scene, motion and feature
+combination you intend to use. The optional profile installs RAM IRQ and NMI
+vectors, then exposes RAM from `$e000` through `$fff9` with KERNAL banked out.
+I/O and vectors remain reserved. Use VICE direct PRG injection
+(`-autostartprgmode 1`). Omit `-SkipCmdUpdate` to generate the
+`work/run-3Dvibe64-vice.cmd` launcher for the compiled PRG. [Testing](TESTING.en.md#dynamic-lighting-checks) ·
+[Distance Fade](DISTANCE-FADE.en.md).
 
 ## Working copy and output paths
 
@@ -18,13 +115,13 @@ below are generated files, never precompiled files included in this SDK.
 
 ## Development SDK 1.20.1
 
-`-Precision legacy-plus` now supports Mode1–7 with Q4 geometry and finer camera rotation, including Mode7 affine/perspective textures. It requires walkLite, normal160×100, high-basic-v2 and -NoFpsOverlay; near8 polygon/screen clipping. Default legacy and explicit Q8 retain their contracts. See [legacy-plus](LEGACY-PLUS.en.md) and [current qualification](QUALIFICATION-1.20.1.json). This development source SDK is unpublished. External scenes/assets only.
+`-Precision legacy-plus` now supports Mode1–7 with Q4 geometry and finer camera rotation, including Mode7 affine/perspective textures. It requires walkLite, normal160×100, high-basic-v2 and -NoFpsOverlay; near8 polygon/screen clipping. Default legacy and explicit Q8 retain their contracts. See [legacy-plus](LEGACY-PLUS.en.md) and [current qualification](QUALIFICATION-1.21.0.json). This development source SDK is unpublished. External scenes/assets only.
 
 
-Stable source SDK 1.20.1: [current optimizations](RENDER-OPTIMIZATIONS.en.md), [external inputs](EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+Stable source SDK 1.21.0: [current optimizations](RENDER-OPTIMIZATIONS.en.md), [external inputs](EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
 
 
-Current 1.20.1 source contract. This manual describes the ordinary exporter unless
+Source contract for 1.21.0. This manual describes the ordinary exporter unless
 explicitly stated otherwise; bounded gameplay/configuration/roll/group APIs
 are documented in [GAMEPLAY](GAMEPLAY.en.md). [Documentation index](DOCS.md).
 
@@ -34,7 +131,7 @@ This stable source distribution contains sources only. No demos or examples are 
 preexisting ones. Supply your own scenes/assets and explicit external project
 inputs. The renderer and reusable gameplay modules remain included. See
 [external inputs](EXTERNAL-INPUTS.en.md), [optimizations](RENDER-OPTIMIZATIONS.en.md)
-and [qualification](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0).
+and qualification.
 
 ## Mode 7 fast — 1.7.0
 
@@ -51,7 +148,7 @@ Q8: byte-index ceilings of 255 disjoint objects/runtime vertices, subject to rea
 Normalized 16: experimental, at most two objects/16 runtime vertices.
 Q8: tetti di codifica di 255 oggetti disgiunti/vertici runtime, con controlli RAM reali.
 Normalized 16: sperimentale, massimo due oggetti/16 vertici runtime.
-See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and [qualification](Q8-QUALIFICATION.md).
+See / Vedere [Official contract / Contratto ufficiale](Q8-SCALABILITY.md) and qualification.
 
 Legacy remains the default; the metric/renderer contracts below describe legacy
 unless explicitly stated otherwise. Optional Q8 has a narrower qualified scope,
@@ -68,7 +165,7 @@ The six files under `work/mode8/asm/` are intentional, specialized source
 templates, not generated build dependencies. Geometry and navigation tables are
 instantiated by the host builder; the qualified kernels remain distinct.
 No historical experiment directory is required.
-Read [Mode 8](MODE8.en.md), [memory map](MODE8-MEMORY.md), and
+Read [Mode 8](MODE8.en.md), [memory map](MODE8-MEMORY.en.md), and
 [map contract](MAPS-2.5D.en.md) before modifying this path.
 Never apply polygonal clipping, normals, reflection or triangle-buffer assumptions
 to these wall-column kernels. Public map editing does not require ASM changes.
@@ -808,6 +905,6 @@ With this workflow, 3Dvibe64 becomes readable as a specialized assembly engine: 
 
 External gameplay adapters require explicit `--project-source` and a preset with `engineVersion: "1.20.1"`; these inputs are not bundled. See [external inputs](EXTERNAL-INPUTS.en.md).
 
-Private affine span state: the guarded ordinary affine C span path saves/restores16 existing private math/UV bytes (parent4). The fill loop borrows once per face; the standalone span entry remains protected. U lives in X during the closed raster core, and its sampler uses Y for Q. No new global zero-page alias or persistent data table is introduced. Compiler-known consumers treat fill A/flags as volatile; changed private callees/consumers, other compositors and VIC color policy retain the parent path. See [current notes](QUALIFICATION-1.20.1.en.md) for stack and qualification scope.
+Private affine span state: the guarded ordinary affine C span path saves/restores16 existing private math/UV bytes (parent4). The fill loop borrows once per face; the standalone span entry remains protected. U lives in X during the closed raster core, and its sampler uses Y for Q. No new global zero-page alias or persistent data table is introduced. Compiler-known consumers treat fill A/flags as volatile; changed private callees/consumers, other compositors and VIC color policy retain the parent path. See [current notes](QUALIFICATION-1.21.0.en.md) for stack and qualification scope.
 
-Packed affine sampling retains the saved16-byte private span contract. Packed ink borrows the retired U shadow after U moves to X; exact XOR nibble composition eliminates the sampler index spill. Only checked private consumers permit skipping attribute initialization for empty rows; consumed rows always initialize both endpoints. A per-face vertex range proof selects the unchecked edge-store interior, with the original comparisons retained otherwise. See [current notes](QUALIFICATION-1.20.1.en.md).
+Packed affine sampling retains the saved16-byte private span contract. Packed ink borrows the retired U shadow after U moves to X; exact XOR nibble composition eliminates the sampler index spill. Only checked private consumers permit skipping attribute initialization for empty rows; consumed rows always initialize both endpoints. A per-face vertex range proof selects the unchecked edge-store interior, with the original comparisons retained otherwise. See [current notes](QUALIFICATION-1.21.0.en.md).

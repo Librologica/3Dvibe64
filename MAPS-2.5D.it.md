@@ -1,13 +1,13 @@
-# Costruire mappe Mode 8 — 1.20.1
+# Costruire mappe Mode 8 — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
-
-
-
-SDK sorgente stabile 1.20.1: [ottimizzazioni correnti](RENDER-OPTIMIZATIONS.it.md), [input esterni](EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
 
 
-Contratto sorgente corrente 1.20.1. Il manuale descrive l'exporter ordinario
+
+SDK sorgente stabile 1.21.0: [ottimizzazioni correnti](RENDER-OPTIMIZATIONS.it.md), [input esterni](EXTERNAL-INPUTS.it.md). Tutte le demo, gli esempi e le prove native sono esterni alla distribuzione sorgente.
+
+
+Contratto sorgente della 1.21.0. Il manuale descrive l'exporter ordinario
 salvo indicazione esplicita; API delimitate gameplay/configurazione/roll/gruppi
 in [GAMEPLAY](GAMEPLAY.it.md). [Indice documentazione](DOCS.md).
 
@@ -24,6 +24,8 @@ Questa guida descrive il contratto delle mappe **implementato e deliberatamente 
 Non sono tre editor di livelli completamente generici. Spostare un'apertura monolivello, cambiarne lo spessore, aggiungere rampe arbitrarie o spostare la camera iniziale di un template viene rifiutato. Multilivello significa una sola coppia pavimento/soffitto per posizione XY: **room-over-room escluso**. Non esistono porte animate o comandi di apertura/chiusura.
 
 Tutte le scene contengono mappe complete 32 × 32. Le [piante con coordinate generate dai dati](EXTERNAL-INPUTS.it.md) mostrano celle e cambiamenti dei tutorial. Una build valida sintassi, geometria, backend, capacità e percorso automatico: non dimostra di aver campionato esaustivamente ogni possibile vista interattiva.
+
+Il [profilo torcia opzionale](MODE8.it.md#profilo-torcia) usa lo schema delle mappe opache. Convalida la posa iniziale e tutti i waypoint forniti dall’autore. Il campo visivo di 60° e la camera fissa descritti sotto appartengono ai template ordinari. Il profilo torcia usa 82°.
 
 ## 2. Coordinate e unità pubbliche
 

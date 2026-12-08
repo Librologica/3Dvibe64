@@ -267,6 +267,12 @@ param(
  [ValidateSet("auto", "interactive")]
  [string]$Mode8Run = "interactive",
 
+ [ValidateSet('off','torch')]
+ [string]$Mode8Lighting = 'off',
+
+ [ValidateSet('circle','off')]
+ [string]$Mode8TorchMask = 'circle',
+
  [string]$OutputDirectory = "",
 
  [switch]$ValidateOnly
@@ -403,6 +409,18 @@ if ($PSBoundParameters.ContainsKey('TexturePrecision') -and $GraphicsMode -ne '7
 
 # Independent of texture LOD. Explicit CLI values override scene values.
 $fadeInput = Get-Content -LiteralPath $SceneFile -Raw | ConvertFrom-Json
+$DynamicLightPlan = ''
+if (Has-Property $fadeInput 'dynamicLighting') {
+ if (-not $LegacyPlusClipEdges -or $GraphicsMode -ne '6' -or
+     $CameraMode -ne 'walkLite' -or $CameraViewport -ne 'normal' -or
+     $MemoryLayout -ne 'high-basic-v2' -or -not $NoFpsOverlay -or
+     $AnimatedMeshPlan -or $RuntimeScenePlan) {
+  throw 'DYNAMIC_LIGHTING: requires Mode6 legacy-plus walkLite, normal viewport, high-basic-v2, NoFpsOverlay and static geometry'
+ }
+ $DynamicLightPlan = Join-Path $PSScriptRoot 'build/dynamic-lighting.json'
+ & python -B (Join-Path $PSScriptRoot 'dynamic_light.py') prepare (Resolve-Path -LiteralPath $SceneFile).Path $DynamicLightPlan
+ if ($LASTEXITCODE -ne 0) { throw 'Dynamic lighting scene validation failed' }
+}
 if (Has-Property $fadeInput 'distanceFade') {
  $f = $fadeInput.distanceFade
  if ($null -eq $f -or $f -isnot [pscustomobject] -or @($f.PSObject.Properties.Name | Where-Object { $_ -notin @('mode','start','end') }).Count -ne 0) { throw 'DISTANCE_FADE: object with mode/start/end required' }
@@ -477,7 +495,7 @@ if ($PSBoundParameters.ContainsKey('Q8Camera')) { throw '-Q8Camera requires -Pre
 # Mode 8 is a distinct public map contract, dispatched before polygon setup.
 if ($GraphicsMode -eq "8") {
  if ($PSBoundParameters.ContainsKey('FramePresentation') -or $PSBoundParameters.ContainsKey('LineRaster') -or $PSBoundParameters.ContainsKey('TextureLOD')) { throw 'Mode8 uses its own presentation/rendering contract.' }
- $allowed = @('DistanceFade','DistanceFadeStart','DistanceFadeEnd','EngineExperiments','GraphicsMode', 'SceneFile', 'Mode8Run', 'OutputDirectory', 'ValidateOnly', 'VideoStandard', 'Precision')
+ $allowed = @('DistanceFade','DistanceFadeStart','DistanceFadeEnd','EngineExperiments','GraphicsMode', 'SceneFile', 'Mode8Run', 'Mode8Lighting', 'Mode8TorchMask', 'OutputDirectory', 'ValidateOnly', 'VideoStandard', 'Precision')
  foreach ($key in $PSBoundParameters.Keys) {
   if ($key -notin $allowed) { throw "Mode 8: explicitly requested option -$key is not applicable. See MODE8.en.md." }
  }
@@ -488,13 +506,15 @@ if ($GraphicsMode -eq "8") {
  $arguments = @('-B', (Join-Path $PSScriptRoot 'mode8_build.py'), '--scene', (Resolve-Path -LiteralPath $SceneFile).Path, '--out', $OutputDirectory, '--run', $Mode8Run)
  if ($DistanceFade -ne 'off' -or $PSBoundParameters.ContainsKey('DistanceFade')) { $arguments += @('--distance-fade',$DistanceFade) }
  if ($DistanceFade -ne 'off') { $arguments += @('--fade-start',$DistanceFadeStart,'--fade-end',$DistanceFadeEnd) }
+ if ($PSBoundParameters.ContainsKey('Mode8Lighting')) { $arguments += @('--lighting',$Mode8Lighting) }
+ if ($PSBoundParameters.ContainsKey('Mode8TorchMask')) { $arguments += @('--torch-mask',$Mode8TorchMask) }
  if ($ValidateOnly) { $arguments += '--validate-only' }
  if ($PSBoundParameters.ContainsKey('EngineExperiments')) { $arguments += @('--engine-experiments',$EngineExperiments) }
  & $python @arguments
  if ($LASTEXITCODE -ne 0) { throw "Mode 8 build/validation failed with exit code $LASTEXITCODE." }
  return
 }
-foreach ($key in @('Mode8Run', 'OutputDirectory', 'ValidateOnly')) {
+foreach ($key in @('Mode8Run', 'Mode8Lighting', 'Mode8TorchMask', 'OutputDirectory', 'ValidateOnly')) {
  if ($PSBoundParameters.ContainsKey($key)) { throw "-$key is only applicable to GraphicsMode 8." }
 }
 if ($PSBoundParameters.ContainsKey('EngineExperiments')) { throw '-EngineExperiments requires Q8 or Mode8.' }
@@ -38850,7 +38870,9 @@ if ($LegacyPlusClipEdges) {
  if ($LASTEXITCODE -ne 0) { throw 'Legacy-plus wire edge provenance generation failed' }
  & python -B (Join-Path $Root 'legacy_plus_near.py') $AsmPath
  if ($LASTEXITCODE -ne 0) { throw 'Legacy-plus Q4 near generation failed' }
- & python -B (Join-Path $Root 'legacy_plus_near_screen.py') $AsmPath
+ $NearScreenArgs = @()
+ if ($DynamicLightPlan) { $NearScreenArgs += '--lighting-prefix' }
+ & python -B (Join-Path $Root 'legacy_plus_near_screen.py') $AsmPath @NearScreenArgs
  if ($LASTEXITCODE -ne 0) { throw 'Legacy-plus Q4 screen generation failed' }
 }
 
@@ -38892,6 +38914,10 @@ if ($RuntimeScenePlan) {
  & python -B (Join-Path $Root 'runtime_scene.py') emit --plan $RuntimeScenePlan --asm $AsmPath
  if ($LASTEXITCODE -ne 0) { throw 'RuntimeScene native generation failed' }
 }
+if ($DynamicLightPlan) {
+ & python -B (Join-Path $Root 'dynamic_light.py') emit $AsmPath $DynamicLightPlan --fade $DistanceFade
+ if ($LASTEXITCODE -ne 0) { throw 'Dynamic lighting native generation failed' }
+}
 if ($LegacyPlusClipEdges -and $GraphicsMode -notin @('1','2')) {
  & python -B (Join-Path $Root 'legacy_plus_memory.py') $AsmPath --assembler $Tass
  if ($LASTEXITCODE -ne 0) { throw 'Legacy-plus solid helper placement failed' }
@@ -38932,7 +38958,17 @@ if ($tassExitCode -ne 0) {
 }
 Copy-Item -LiteralPath $PrgPath -Destination $BuildPrgPath -Force
 
-if (-not $SkipCmdUpdate.IsPresent) {
+if ($DynamicLightPlan -and -not $SkipCmdUpdate.IsPresent) {
+ $runCmd = @'
+@echo off
+setlocal
+set "VICE=%VICE_EXE%"
+if "%VICE%"=="" set "VICE=x64sc.exe"
+"%VICE%" -autostartprgmode 1 -autostart "%~dp03Dvibe64.prg"
+exit /b %errorlevel%
+'@
+ Set-Content -LiteralPath (Join-Path $Root "run-3Dvibe64-vice.cmd") -Encoding ASCII -Value $runCmd
+} elseif (-not $SkipCmdUpdate.IsPresent) {
 $assembleCmd = @'
 @echo off
 setlocal
@@ -39161,7 +39197,7 @@ if ($HighBasicV2LayoutFlag -eq 0) {
   }
  }
 } else {
- if ($end -ge 0xD000) {
+ if ($end -ge 0xD000 -and (-not $DynamicLightPlan -or $end -gt 0xFFFA)) {
  throw ("High-basic-v2 PRG overlaps RAM-under-I/O contract: End={0:X4}, first reserved byte=D000. Reduce data or add loader segmentation." -f $end)
  }
 }

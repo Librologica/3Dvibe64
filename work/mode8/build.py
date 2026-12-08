@@ -58,16 +58,21 @@ def syntax(data):
             require(isinstance(d,dict) and set(d)=={'axis','plane','start','end','floor'},'DOOR_FORMAT',f'scene.doors[{i}]')
             require(d['axis'] in ('x','y') and all(type(d[k])is int for k in set(d)-{'axis'}),'DOOR_FORMAT',f'scene.doors[{i}]')
 
-def validate(data,route=True):
+def validate(data,route=True,lighting='off'):
     syntax(data)
     try:c=contract(data)
     except (AssertionError,KeyError,TypeError,IndexError,RecursionError) as e:raise ValueError('GEOMETRY: '+str(e)) from e
     family=FAMILIES[c['backend']]
-    reference=load(SOURCE/'templates.json')[family]
-    # Source templates retain camera initialization and qualified mono itineraries.
-    require(data['scene']['initial']==reference['initial'],'TEMPLATE_CAMERA',family+' keeps the five initial camera values')
-    if c['backend']!='multi':
-        require(data['navigation']==reference['navigation'],'MONO_NAV',family+' keeps camera and nodes verbatim')
+    if lighting == 'torch':
+        require(c['backend'] == 'mono-opaque', 'MODE8_TORCH_GEOMETRY',
+                'torch requires uniform floor 0, ceiling 128 and opaque walls')
+        c['viewport'] = [160, 200]
+    else:
+        reference=load(SOURCE/'templates.json')[family]
+        # Legacy templates keep their qualified camera starts and mono routes.
+        require(data['scene']['initial']==reference['initial'],'TEMPLATE_CAMERA',family+' keeps the five initial camera values')
+        if c['backend']!='multi':
+            require(data['navigation']==reference['navigation'],'MONO_NAV',family+' keeps camera and nodes verbatim')
     if route:
         poses,states,blocked=simulate(data['scene'],data['navigation'],backend=c['backend'])
         require(not blocked,'AUTO_COLLISION',f'{blocked} blocked ticks in 30000; move the obstacle or restore supported route')
@@ -79,12 +84,36 @@ def validate(data,route=True):
         'multi':'ramps or multiple free-cell floor values; validated heightfield'}[c['backend']])
     return c
 
-def build(scene,out,run='interactive',validate_only=False,engine_experiments=None,distance_fade=None,fade_start=None,fade_end=None):
+def configure_torch(source, scene, navigation, run, mask):
+    settings = dict(zip(('INITIAL_X', 'INITIAL_Y', 'INITIAL_ANGLE'), scene['initial'][:3]))
+    settings.update(AUTO_RUN=int(run == 'auto'), ROUTE_LENGTH=len(navigation['nodes']),
+                    TORCH_MASK=int(mask == 'circle'))
+    for name, value in settings.items():
+        source, count = re.subn(rf'(?m)^{name}=\d+$', f'{name}={value}', source)
+        require(count == 1, 'SOURCE_TORCH', name)
+    for name, axis, shift in (('nav_xlo', 0, 0), ('nav_xhi', 0, 8),
+                              ('nav_ylo', 1, 0), ('nav_yhi', 1, 8)):
+        source = replace(source, name, [node[axis] >> shift for node in navigation['nodes']])
+    return source
+
+
+def build(scene,out,run='interactive',validate_only=False,engine_experiments=None,distance_fade=None,fade_start=None,fade_end=None,
+          lighting='off',torch_mask=None):
     from experiments import parse
     parse(engine_experiments,'mode8') # none/omission only; retired requests fail explicitly
     from distance_fade import config as fade_config
     from distance_fade_mode8 import apply as fade_apply
-    data=load(scene);fade=fade_config(data,distance_fade,fade_start,fade_end);c=validate(data)
+    require(lighting in ('off','torch'), 'MODE8_LIGHTING', str(lighting))
+    require(torch_mask is None or (lighting == 'torch' and torch_mask in ('circle','off')),
+            'MODE8_TORCH_MASK', 'choose circle or off with torch lighting')
+    mask = torch_mask or 'circle'
+    data=load(scene);fade=fade_config(data,distance_fade,fade_start,fade_end)
+    if lighting == 'torch':
+        require(fade['mode'] == 'off', 'MODE8_TORCH_FADE',
+                'the torch profile applies its own distance attenuation')
+    c=validate(data,lighting=lighting)
+    if lighting == 'torch':
+        c['lighting'] = {'mode': 'torch', 'mask': mask}
     print('Mode 8 backend:',c['backend'],'â€”',c['reason'],flush=True)
     if validate_only:
         print(json.dumps(c,indent=2));return c
@@ -92,8 +121,11 @@ def build(scene,out,run='interactive',validate_only=False,engine_experiments=Non
     require(not dest.is_relative_to(ROOT),'OUTPUT_DIRECTORY','Mode 8 outputs must be outside the SDK tree')
     require(not dest.exists() or not any(dest.iterdir()),'OUTPUT_EXISTS','use a new empty output directory: '+str(dest))
     dest.mkdir(parents=True,exist_ok=True)
-    template=SOURCE/'asm'/f'{c["family"]}-{run}.asm';s=template.read_text()
+    template_name = 'perimeter-torch.asm' if lighting == 'torch' else f'{c["family"]}-{run}.asm'
+    template=SOURCE/'asm'/template_name;s=template.read_text()
     geom=data['scene'];nav=data['navigation'];stats={}
+    if lighting == 'torch':
+        s = configure_torch(s, geom, nav, run, mask)
     if c['backend']=='multi':
         p=model.preprocess(geom)
         for k in ('floor','ceiling','solid'):s=replace(s,k+'_map',geom[k])
@@ -112,7 +144,8 @@ def build(scene,out,run='interactive',validate_only=False,engine_experiments=Non
         require(len(planes)<=97,'OWNER_CAPACITY',str(len(planes)-1))
         s=replace(s,'wall_ids',ids);s=replace(s,'fx_wall_plane',planes+[0]*(97-len(planes)))
         (dest/'map.bin').write_bytes(bytes(geom['solid']));stats['owners']=len(segs)
-    shutil.copyfile(SOURCE/'font.bin',dest/'font.bin')
+    if lighting == 'off':
+        shutil.copyfile(SOURCE/'font.bin',dest/'font.bin')
     s=fade_apply(s,fade,c['backend']=='multi')
     asm=dest/'3Dvibe64.asm';asm.write_text(s,encoding='utf-8')
     tass=os.environ.get('TASS64_EXE')
@@ -128,7 +161,13 @@ def build(scene,out,run='interactive',validate_only=False,engine_experiments=Non
     report=dict(graphicsMode=8,run=run,contract=c,sceneSHA256=sha(scene),templateSHA256=sha(template),
         prgSHA256=sha(dest/'3Dvibe64.prg'),prgBytes=(dest/'3Dvibe64.prg').stat().st_size,
         codeLowBytes=lab['code_end']-0x80d,lowFree=(0x3000 if c['backend']=='multi' else 0x2f00)-lab['code_end'],
-        viewport=[128,144],activeBitmapBytes=4608,videoStandard='auto',**stats)
+        viewport=c['viewport'],activeBitmapBytes=8000 if lighting == 'torch' else 4608,videoStandard='auto',**stats)
+    if lighting == 'torch':
+        report['lighting'] = dict(c['lighting'], source='camera-right', horizontalFOVDegrees=82,
+                                  coarseLightRays=12 if mask == 'circle' else 14,
+                                  coarseViewRays=26 if mask == 'circle' else 40,
+                                  renderedColumns=24 if mask == 'circle' else 40,
+                                  shadowEdgeScanlines=4)
     report['distanceFade']=dict(**fade,unit='map cells',metric='plane-normal distance, conservative near-layer groups for mono')
     save(dest/'scene.json',data);save(dest/'build.json',report)
     print(json.dumps(report,indent=2));return report
@@ -139,6 +178,9 @@ def main():
     p.add_argument('--run',choices=['auto','interactive'],default='interactive');p.add_argument('--validate-only',action='store_true')
     p.add_argument('--engine-experiments',default=None)
     p.add_argument('--distance-fade',choices=['off','dither'],default=None);p.add_argument('--fade-start',type=int,default=None);p.add_argument('--fade-end',type=int,default=None)
+    p.add_argument('--lighting',choices=['off','torch'],default='off')
+    p.add_argument('--torch-mask',choices=['circle','off'],default=None)
     a=p.parse_args()
-    try:build(a.scene,a.out,a.run,a.validate_only,a.engine_experiments,a.distance_fade,a.fade_start,a.fade_end)
+    try:build(a.scene,a.out,a.run,a.validate_only,a.engine_experiments,a.distance_fade,a.fade_start,a.fade_end,
+              lighting=a.lighting,torch_mask=a.torch_mask)
     except (ValueError,OSError,json.JSONDecodeError) as e:p.exit(2,str(e)+'\n')

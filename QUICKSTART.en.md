@@ -1,6 +1,8 @@
-# Quick start — 1.20.1
+# Quick start — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
+
+For dynamic shadows, start with the point-light configuration in [Dynamic lighting](ASSEMBLY-GUIDE.en.md#dynamic-lighting). It also covers world spots, camera flashlights and the volumetric switch.
 
 Optional distance fade in Modes1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Mode7 texture LOD stays independent. See [complete contract](DISTANCE-FADE.en.md).
 

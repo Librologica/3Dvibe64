@@ -81,7 +81,7 @@ def _allocate(source,assembler,directory):
             if start<a:gaps.append((start,a))
             start=max(start,b)
         if start<end:gaps.append((start,end))
-    if 'm3_q0' in lab:
+    if 'm3_q0' in lab or lab.get('DL_NATIVE_LIGHTING')==1:
         # No FPS overlay and no rotation LUT are active in this qualified
         # profile. The actual live-buffer end, not $8000, determines which
         # tail of runtime RAM is free. Preserve32 bytes before any helper.
@@ -93,7 +93,16 @@ def _allocate(source,assembler,directory):
     import sys
     sys.path.insert(0,str(Path(__file__).parent/'q8/src'))
     from allocation import bounded_place
-    result,search=bounded_place(sizes,gaps,60000);placed=result[0]
+    high={}
+    if lab.get('DL_NATIVE_LIGHTING')==1:
+        assert all(end<=0xd000 for _,end in used)
+        # KERNAL is banked out by the optional emitter after installing
+        # RAM IRQ vectors. Ordinary helpers keep their existing windows.
+        high_sizes={n:s for n,s in sizes.items() if n.startswith('er_dynamic_')}
+        if high_sizes:
+            (high,_),_=bounded_place(high_sizes,[(0xe000,0xfffa)],60000)
+    low_sizes={n:s for n,s in sizes.items() if n not in high}
+    result,search=bounded_place(low_sizes,gaps,60000);placed=result[0] | high
     for n,(a,b) in placed.items():assert all(b<=x or a>=y for x,y in used)
     (directory/'allocation.json').write_text(json.dumps(dict(command=cmd,partsSHA256={n:hashlib.sha256(v.encode('ascii')).hexdigest() for n,v in parts.items()},sizes=sizes,baseRanges=used,gaps=gaps,placed=placed,search=search),indent=2))
     tail=[a for a,b in placed.values() if 0x8000<=a<0x9000]
@@ -156,6 +165,15 @@ def allocate(source,assembler,directory):
         gr17_choices=[]
         for projection,raster_name,variant,details,info in choices:
             tuned,gr17_info=gr17.patch(variant)
+            bounds=None
+            if gr17_info.get('integerBoundsExpanded'):
+                fast,fast_info=gr17.patch(variant, fast_bounds=True)
+                if fast_info.get('integerBoundsBiasedError'):
+                    bounds=(projection,raster_name+'-edge-carry',fast,details,dict(info,renderTuning=fast_info))
+            if gr17_info.get('mode6TransposedBayer') and 'DL_NATIVE_LIGHTING = 1' not in variant:
+                fast,fast_info=gr17.patch(variant, fast_partial=True)
+                if fast_info.get('mode6PartialShadeInY'):
+                    gr17_choices.append((projection,raster_name+'-partial-shade',fast,details,dict(info,renderTuning=fast_info)))
             if gr17_info.get('mode7Tables'):
                 fast,fast_info=gr17.patch(variant, coordinate_lookup=True)
                 if fast_info.get('coordinateLookup'):
@@ -163,7 +181,13 @@ def allocate(source,assembler,directory):
             if gr17_info.get('registerMaterialRanges'):
                 inline,inline_info=gr17.patch(variant, inline_material=True)
                 if inline_info.get('inlineMaterialChecks'):
+                    if bounds is not None:
+                        combined,combined_info=gr17.patch(variant, inline_material=True, fast_bounds=True)
+                        if combined_info.get('inlineMaterialChecks') and combined_info.get('integerBoundsBiasedError'):
+                            gr17_choices.append((projection,raster_name+'-edge-carry-gr42',combined,details,dict(info,renderTuning=combined_info)))
                     gr17_choices.append((projection,raster_name+'-gr42',inline,details,dict(info,renderTuning=inline_info)))
+            if bounds is not None:
+                gr17_choices.append(bounds)
             if gr17_info['applied']:gr17_choices.append((projection,raster_name+'-gr17',tuned,details,dict(info,renderTuning=gr17_info)))
         choices=gr17_choices+choices
         for projection,raster_name,variant,details,info in choices:

@@ -1,6 +1,8 @@
-# External inputs — 1.20.1
+# External inputs — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
+
+External Mode 6 scenes can declare [dynamicLighting](ASSEMBLY-GUIDE.en.md#dynamic-lighting). The scene provides the mesh, light options and any fade groups.
 
 
 

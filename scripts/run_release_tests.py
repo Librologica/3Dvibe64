@@ -15,6 +15,7 @@ sys.path.insert(0,str(ROOT/'work'))
 from mode8.common import require_qualification_checks
 TESTS = (
     "test_distance_fade.py", "test_distance_fade_mode8.py", "test_distance_fade_layout.py",
+    "test_dynamic_lighting.py",
     "test_runtime_scene.py", "test_runtime_support.py", "test_animated_mesh.py", "test_development_documentation.py",
     "test_stable_package.py",
     "test_reusable_render.py", "test_documentation.py", "test_exact_release.py", "test_legacy_plus.py", "test_legacy_plus_exact.py", "test_exact_panels.py", "test_exact_material_cache.py",
@@ -39,7 +40,7 @@ TESTS = (
     "test_camera_move_step.py", "test_camera_angular_repeat.py",
     "test_object_depth_domain.py", "test_gouraud_mode6_emulators.py",
     "test_dev7_text_split.py", "test_mode7.py", "test_mode8.py", "test_precision_q8.py",
-    "test_mode8_lintels.py",
+    "test_mode8_lintels.py", "test_mode8_torch.py",
     "test_texture_perspective.py",
     "test_texture_uvzp.py",
     "test_texture_fast.py",
@@ -82,7 +83,7 @@ def main():
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     failures = []
     # Current source-only stable gates; older fixture-bound scripts remain explicit diagnostics.
-    selected=args.tests or ('test_reusable_render.py', 'test_legacy_plus_exact.py', 'test_exact_panels.py', 'test_exact_material_cache.py', 'test_legacy_plus.py', 'test_dev_gameplay.py', 'test_exact_release.py', 'test_billboard_emitter.py', 'test_mixed_surfaces.py', 'test_billboard_scene.py', 'test_door_entity.py', 'test_multiple_billboards.py', 'test_texture_animation.py', 'test_light_bake.py', 'test_sector_visibility.py', 'test_shared_meshes.py', 'test_controlled_motion.py', 'test_world_groups.py', 'test_common_level.py', 'test_sphere_impostors.py', 'test_documentation.py', 'test_animated_mesh.py', 'test_runtime_scene.py', 'test_runtime_support.py', 'test_distance_fade.py', 'test_distance_fade_mode8.py', 'test_distance_fade_layout.py')
+    selected=args.tests or ('test_reusable_render.py', 'test_legacy_plus_exact.py', 'test_exact_panels.py', 'test_exact_material_cache.py', 'test_legacy_plus.py', 'test_dev_gameplay.py', 'test_exact_release.py', 'test_billboard_emitter.py', 'test_mixed_surfaces.py', 'test_billboard_scene.py', 'test_door_entity.py', 'test_multiple_billboards.py', 'test_texture_animation.py', 'test_light_bake.py', 'test_sector_visibility.py', 'test_shared_meshes.py', 'test_controlled_motion.py', 'test_world_groups.py', 'test_common_level.py', 'test_sphere_impostors.py', 'test_documentation.py', 'test_animated_mesh.py', 'test_runtime_scene.py', 'test_runtime_support.py', 'test_distance_fade.py', 'test_distance_fade_mode8.py', 'test_distance_fade_layout.py', 'test_mode8_torch.py', 'test_dynamic_lighting.py', 'test_stable_package.py')
     for name in selected:
         started = time.monotonic()
         print(f"START {name}", flush=True)

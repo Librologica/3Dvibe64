@@ -6,7 +6,7 @@ import argparse,re
 from pathlib import Path
 
 
-def patch(source):
+def patch(source, *, lighting_prefix=False):
     if 'lpn_helpers_begin:' not in source:return source
     def replace(old,new,label=None):
         nonlocal source
@@ -485,6 +485,9 @@ lps_helpers_end:
 .cerror * > $d000,"Plus subpixel near helpers overlap IO; reduce scene size"
 ; LEGACY_PLUS_NEAR_SCREEN_Q4=1
 '''
+    if lighting_prefix:
+        helpers=helpers.replace('.if GRAPHICS_MODE = $01 || GRAPHICS_MODE = $02\n',
+                                '.if GRAPHICS_MODE = $01 || GRAPHICS_MODE = $02 || GRAPHICS_MODE = $06\n',1)
     result=source+helpers
     if re.search(r'(?m)^GRAPHICS_MODE = \$01$', source):
         result+='\n.cerror * > $a000,"Mode1 plus helpers overlap high code"\n'
@@ -492,6 +495,6 @@ lps_helpers_end:
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('asm',type=Path);a=p.parse_args()
-    a.asm.write_text(patch(a.asm.read_text(encoding='utf-8-sig')),encoding='ascii')
+    p=argparse.ArgumentParser();p.add_argument('asm',type=Path);p.add_argument('--lighting-prefix',action='store_true');a=p.parse_args()
+    a.asm.write_text(patch(a.asm.read_text(encoding='utf-8-sig'),lighting_prefix=a.lighting_prefix),encoding='ascii')
 if __name__=='__main__':main()

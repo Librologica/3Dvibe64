@@ -152,7 +152,72 @@ gr14_first_lut:
     return fill, raster, coherent, advance, changes
 
 
-def plan(s):
+def partial_bayer_span(raster):
+    """Keep the packed shade in Y and advance directly into the next byte."""
+    first = raster.index('gdsb_partial:\n')
+    last = raster.index('gdsb_partial_store:\n', first) + len('gdsb_partial_store:\n')
+    body = raster[first:last]
+    assert body.count('gdsb_partial_sample:\n') == 1
+    assert body.count(' jsr gr31_advance_pixel\n jmp gdsb_partial_sample\n') == 1
+    setup = ''' ldy mul16abs
+ jmp gdsb_partial_sample
+gr45_partial_step:
+ clc
+ lda mul16rem
+ adc mul16hi
+gr45_partial_error:
+ cmp mul16lo
+ bcc gr45_partial_next
+ sbc mul16lo
+ tax
+ tya
+ clc
+ adc gr38_bayer_step
+ clv
+ tay
+ txa
+ jmp gr45_partial_error
+gr45_partial_next:
+ sta mul16rem
+ inc mul16reslo
+'''
+    body = body.replace('gdsb_partial_sample:\n', setup + 'gdsb_partial_sample:\n', 1)
+    body = body.replace(' sta shadeidx\n ldy mul16abs\n', ' tax\n', 1)
+    body = body.replace(' ldx shadeidx\n', '', 1)
+    body = body.replace(' beq gdsb_partial_store\n jsr gr31_advance_pixel\n jmp gdsb_partial_sample\n',
+                        ' bne gr45_partial_step\n', 1)
+    # Publish both scratch values before leaving the byte, just as on entry
+    # to the existing masked writer. X stays on the last pixel lane.
+    body += ' stx shadeidx\n sty mul16abs\n'
+    raster = raster[:first] + body + raster[last:]
+    full_tail = ' jsr gr31_advance_pixel\n jmp gdsb_next_byte\n'
+    partial_tail = ' jsr gr31_advance_pixel\ngdsb_next_byte:\n'
+    assert raster.count(full_tail) == raster.count(partial_tail) == 1
+    raster = raster.replace(full_tail, ' jmp gr45_between_bytes\n', 1)
+    return raster.replace(partial_tail, '''gr45_between_bytes:
+ clc
+ lda mul16rem
+ adc mul16hi
+gr45_byte_error:
+ cmp mul16lo
+ bcc gr45_byte_advanced
+ sbc mul16lo
+ sta mul16rem
+ clc
+ lda mul16abs
+ adc gr38_bayer_step
+ clv
+ sta mul16abs
+ lda mul16rem
+ jmp gr45_byte_error
+gr45_byte_advanced:
+ sta mul16rem
+ inc mul16reslo
+gdsb_next_byte:
+''', 1)
+
+
+def plan(s, *, fast_partial=False):
  if re.search(r'(?mi)^(?:rs|rscn|dyn)_',s):return [],'',dict(mode6SavedSpanRegisters=False,mode6Reason='RuntimeScene/Dynamics retain delivered parent')
  if not re.search(r'(?m)^GRAPHICS_MODE = \$06$',s) or 'GOURAUD_BYTE_SPAN_KERNEL = $01' not in s or 'VIC_COLOR_POLICY_ENABLE = $00' not in s:return [],'',dict(mode6SavedSpanRegisters=False)
  try:r=regions(s)
@@ -179,8 +244,12 @@ def plan(s):
  coherent=rewrite(r['coherent'])
  bayer=transpose_bayer(s,fill,raster,coherent,advance)
  changes=[]
+ partial=False
  if bayer is not None:
   fill,raster,coherent,advance,changes=bayer
+  if fast_partial and 'DL_NATIVE_LIGHTING = 1' not in s:
+   raster=partial_bayer_span(raster)
+   partial=True
  saves=''.join(' lda '+n+'\n pha\n' for n in SHADOW.values())
  loads=''.join(' lda '+n+'\n sta '+v+'\n' for n,v in SHADOW.items())
  code=''
@@ -193,4 +262,4 @@ def plan(s):
  for offset in range(1,4):code+=f' lda $01{offset:02x},x\n sta $01{offset+7:02x},x\n'
  code+=' txa\n clc\n adc #7\n tax\n txs\n pla\n tax\n pla\n plp\n rts\n'+pointer+advance
  block='\n; Plus allocation block gouraud_zp_fill\n.virtual $4000\nlpa_block_gouraud_zp_fill_begin:\n'+code+'lpa_block_gouraud_zp_fill_end:\n.endvirtual\n'
- return [('gr31-mode6-fill',r['fill'],fill),('gr31-mode6-span',r['raster'],raster),('gr31-mode6-coherent',r['coherent'],coherent)]+changes,block,dict(mode6TransposedBayer=bayer is not None,mode6SavedSpanRegisters=True,mode6BorrowedBytes=7,mode6PrivateStatePublished=True,mode6OriginalPointerAndAdvanceEntriesRetained=True,mode6AXYPAndScratchPreserved=True,newGlobalScratchAliases=False,mode6NewDataBytes=0,mode6ExtraSavedStackBytes=10)
+ return [('gr31-mode6-fill',r['fill'],fill),('gr31-mode6-span',r['raster'],raster),('gr31-mode6-coherent',r['coherent'],coherent)]+changes,block,dict(mode6TransposedBayer=bayer is not None,mode6PartialShadeInY=partial,mode6SavedSpanRegisters=True,mode6BorrowedBytes=7,mode6PrivateStatePublished=True,mode6OriginalPointerAndAdvanceEntriesRetained=True,mode6AXYPAndScratchPreserved=True,newGlobalScratchAliases=False,mode6NewDataBytes=0,mode6ExtraSavedStackBytes=10)

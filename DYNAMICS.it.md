@@ -1,6 +1,6 @@
-# Dynamics — 1.20.1
+# Dynamics — 1.21.0
 
-> SDK sorgente stabile 1.20.1. [Qualifica](QUALIFICATION-1.20.1.it.md).
+> SDK sorgente stabile 1.21.0. [Qualifica](QUALIFICATION-1.21.0.it.md).
 
 [English](DYNAMICS.en.md).
 [RuntimeScene](RUNTIME-SCENE.it.md) emette gli helper nativi opzionali; riferimenti

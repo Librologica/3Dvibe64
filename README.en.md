@@ -1,54 +1,79 @@
-# 3Dvibe64 1.20.1
+# 3Dvibe64 1.21.0
 
-Stable source SDK. Modes 1 and 2 reduce work in shallow wire spans, material caching and near-plane projection. Mode 8 speeds up ray traversal and inner rendering routines in its mono and multilayer backends. [3Dvibe64 1.20.1](RELEASE-NOTES-1.20.1.en.md) · [Qualification](QUALIFICATION-1.20.1.en.md).
+Stable source SDK. Optional torch lighting and dynamic shadows are available in Mode 8. Mode 6 adds a configurable point light or spotlight with optional hard shadows and sparse volumetric samples.
+
+[Dynamic lighting and shadows](ASSEMBLY-GUIDE.en.md#dynamic-lighting) adds an optional Mode 6 light with independently selectable shadows, spotlight and volumetric samples.
 
 Graphics modes 1–8, inherited exact optimizations, optional Distance Fade, AnimatedMesh, RuntimeScene and bounded application modules. Profiles explicitly marked experimental retain their limits; promotion does not extend supported combinations.
 
 Distance Fade defaults to off. Its guide covers distances, coordinates, memory and [suitable and costly scene types](DISTANCE-FADE.en.md#when-distance-fade-helps), by mode and CPU budget. Mode7 texture LOD remains independent.
 
-[Quick start](QUICKSTART.en.md) · [Complete index](DOCS.md) · [Release notes](RELEASE-NOTES-1.20.1.en.md) · [Qualification and limits](QUALIFICATION-1.20.1.en.md) · [Testing](TESTING.en.md)
+[Quick start](QUICKSTART.en.md) · [Complete index](DOCS.md) · [Release notes](RELEASE-NOTES-1.21.0.en.md) · [Qualification and limits](QUALIFICATION-1.21.0.en.md) · [Testing](TESTING.en.md)
 
 Legacy, standard texture quality, precise lines, LOD off and safe presentation remain defaults. Exact Mode4 options retain their contracts; `all` excludes wire, stream and frozen-lighting. [Options](EXACT-RENDER.en.md) · [Reusable rendering](REUSABLE-RENDER.en.md) · [Spheres](CIRCLE-SPHERES.en.md).
 
 AnimatedMesh uses reference-pose normals: it does not imply skeletal animation, automatic root motion or deforming-normal recalculation. [AnimatedMesh](ANIMATED-MESH.en.md) · [RuntimeScene](RUNTIME-SCENE.en.md) · [Dynamics](DYNAMICS.en.md).
 
 <a id="stable-source-distribution"></a>
+
 ## Source distribution
 
 This package contains engine sources, documentation and correctness tests. No demos, application scenes, benchmark suite, models, music, PRGs or captures are included. Supply [external inputs](EXTERNAL-INPUTS.en.md) and compile in a working copy. Earlier numbered qualifications are historical records.
 
 | ID | Module | Contract |
-|---|---|---|
-|ANIM-01|Native animated indexed meshes|[reference](ANIMATED-MESH.en.md)|
-|BB-01|Masked/outlined billboard emitters|[reference](extensions/gameplay/CONTRACT.en.md)|
-|BB-02 / ENT-01|Billboard configuration and local events|[reference](extensions/gameplay/entities/DEV.en.md)|
-|ENT-01 door|Sliding polygonal door|[reference](extensions/gameplay/entities/DOOR-DEV.en.md)|
-|BB-03|Multiple shared-asset billboards|[reference](extensions/gameplay/billboards/MULTIPLE-DEV.en.md)|
-|MAT-01|Per-face texture/flat/Gouraud|[reference](extensions/gameplay/materials/DEV.en.md)|
-|TEX-01|Texture frames and integer UV scroll|[reference](extensions/gameplay/materials/ANIMATION-DEV.en.md)|
-|LIGHT-01|Host-side static lighting|[reference](extensions/gameplay/materials/LIGHT-DEV.en.md)|
-|VIS-01|Conservative sector connectivity|[reference](extensions/gameplay/visibility/VISIBILITY-DEV.en.md)|
-|Q8-01|Shared source mesh and instance caches|[reference](extensions/gameplay/meshes/SHARED-DEV.en.md)|
-|Q8-02|Controlled animation and camera roll|[reference](extensions/gameplay/motion/CONTROLLED-DEV.en.md)|
-|WORLD-01|Bounded group loading and state|[reference](extensions/gameplay/world/WORLD-DEV.en.md)|
-|LEVEL-01|Common level format and memory accounting|[reference](extensions/gameplay/level/LEVEL-DEV.en.md)|
 
+|---|---|---|
+
+|ANIM-01|Native animated indexed meshes|[reference](ANIMATED-MESH.en.md)|
+
+|BB-01|Masked/outlined billboard emitters|[reference](extensions/gameplay/CONTRACT.en.md)|
+
+|BB-02 / ENT-01|Billboard configuration and local events|[reference](extensions/gameplay/entities/DEV.en.md)|
+
+|ENT-01 door|Sliding polygonal door|[reference](extensions/gameplay/entities/DOOR-DEV.en.md)|
+
+|BB-03|Multiple shared-asset billboards|[reference](extensions/gameplay/billboards/MULTIPLE-DEV.en.md)|
+
+|MAT-01|Per-face texture/flat/Gouraud|[reference](extensions/gameplay/materials/DEV.en.md)|
+
+|TEX-01|Texture frames and integer UV scroll|[reference](extensions/gameplay/materials/ANIMATION-DEV.en.md)|
+
+|LIGHT-01|Host-side static lighting|[reference](extensions/gameplay/materials/LIGHT-DEV.en.md)|
+
+|VIS-01|Conservative sector connectivity|[reference](extensions/gameplay/visibility/VISIBILITY-DEV.en.md)|
+
+|Q8-01|Shared source mesh and instance caches|[reference](extensions/gameplay/meshes/SHARED-DEV.en.md)|
+
+|Q8-02|Controlled animation and camera roll|[reference](extensions/gameplay/motion/CONTROLLED-DEV.en.md)|
+
+|WORLD-01|Bounded group loading and state|[reference](extensions/gameplay/world/WORLD-DEV.en.md)|
+
+|LEVEL-01|Common level format and memory accounting|[reference](extensions/gameplay/level/LEVEL-DEV.en.md)|
 
 ## Ordinary builder contract
 
 The following options configure the ordinary exporter. The gameplay modules
+
 above use separate configuration files and entry points. `meshSourceSharing`
+
 in an ordinary Q8 scene remains unsupported; Q8-01 uses its own profile adapter.
 
 ## Stable culling and shared Mode 4/5/6 instances
 
 `-FaceCullProfile default|stable` is available for GraphicsMode 4, 5, and 6. In
+
 Modes 4/5, `default` preserves the validated screen-space culling path byte-for-byte. `stable` uses screen
+
 space outside signed band `[-64,+64]` and camera-space facing for nearly edge-on
+
 faces, reusing the normals and matrix already available. Exactly edge-on faces are
+
 kept without hysteresis or cross-frame state, and rendering remains one-sided. The
+
 `sh_nx`, `sh_ny`, and `sh_nz` light cache is saved on the stack and restored after
+
 either culling outcome, with zero persistent scratch and unchanged dynamic shading.
+
 Mode 3 is excluded. Mode 6 uses the same facing decision before Gouraud rasterization.
 
 With `"meshSourceSharing": true`, reused source geometry is emitted once. Mesh and instance descriptors remain separate, and each instance keeps its own transformed and projected buffers. Bucket entries identify instance plus local face, and every visible instance participates in one global painter order. The shared path is available only in Mode 4/5/6. Opting in from Mode 1, 2, or 3 stops the build with `meshSourceSharing is supported only in GraphicsMode 4, 5 and 6`; opting in without a source mesh referenced by multiple instances also stops the build. There is no silent expansion fallback. Scenes without the opt-in retain the byte-identical direct path.
@@ -70,32 +95,59 @@ The `late` profile does not enable near-plane polygon clipping, change backface 
 The exact timeline structure is:
 
 ```json
+
 {
+
   "timeline": {
+
     "tickRate": 50,
+
     "resetKey": "SPACE",
+
     "initialState": "state-id",
+
     "states": [{
+
       "id": "state-id",
+
       "duration": 50,
+
       "next": "next-state-id",
+
       "loop": false,
+
       "instances": {
+
         "object-id": {
+
           "visible": true,
+
           "position": [0, 100, 8],
+
           "rotation": [0, 0, 0],
+
           "scale": 1,
+
           "positionVelocity": [0, 0, 0],
+
           "rotationVelocity": [0, 0, 0],
+
           "materialOverride": "blue",
+
           "reflectivityOverride": "mirror",
+
           "colorOverride": 6
+
         }
+
       }
+
     }]
+
   }
+
 }
+
 ```
 
 `tickRate` must be 50. A timeline has 1-255 states, the state count multiplied by the scene-object count must not exceed 255, and `duration` is 1-65535 ticks. The field is exactly `visible`, not `visibility`; the latter produces a builder warning and is ignored. `position` is in WU under the scene axis convention; `rotation` is in TU, `positionVelocity` in WU/ST, and `rotationVelocity` in TU/ST. State transitions are deterministic and do not provide generic sinusoidal easing in pre-1.0.
@@ -113,9 +165,13 @@ This public release restricts `H` (Temporal Scanline Mode) to GraphicsMode 4 and
 pre-1.0 promotes two compile-time Ground profiles. `ground.z` is expressed in WU under the public `world-z-up` convention, so the geometric plane is `world Z = ground.z`. Camera height changes the geometrically visible side only when the camera crosses that plane. The `plane` profile costs more cycles than `simple`; scenes that no longer fit `stable` must explicitly select `high-basic-v2`.
 
 - Mode 1: a decorative roll-aware horizon line, with neither occlusion nor fill.
+
 - Mode 2 `simple`: the same decorative line and no geometric clipping; every mesh is retained. The line is drawn before faces, so hidden-wire face masks cover it behind surfaces.
+
 - Mode 2 `plane`: a background horizon line, plane-side classification, rejection of faces opposite the camera, and clipping of crossing faces. Hidden-wire and edges consume the post-clipping polygon. No half-plane is ever filled. This profile adds `VERT_COUNT` bytes of `ground_vside`, uses polygon buffers through 12 vertices, and can require `high-basic-v2`.
+
 - Modes 3-6 `simple`: the traditional screen-space Ground.
+
 - Modes 3-6 `plane`: a filled roll-aware half-plane plus geometric classification and clipping, for cameras above or below the plane. Mode 3 fixed uses the corrected Ground relocation under `high-basic-v2`; Mode 6 also interpolates shade at Ground intersections.
 
 Under the pre-1.0 convention, roll `+32 TU` makes the horizon slope down to the right, `-32 TU` makes it slope up to the right, and `+64 TU` makes it vertical. A line wholly outside the viewport is not drawn and leaves no residue on its borders.
@@ -133,11 +189,17 @@ The two-pigment limit is independent of whether faces are triangles or quadrilat
 **Mode 5: solid dynamic outlined. Mode 6: Gouraud ordered dither.**
 
 Mode 6 retains the validated 1.2.0 Gate 5 runtime: exact Gouraud/Bayer LUT, specialized
+
 clear, byte-oriented spans, exact division and partial-byte aggregation. This is
+
 ordered-dithered Gouraud for VIC-II, not a continuous-color framebuffer. There is
+
 no per-object hybrid flat/Gouraud selector. See `GOURAUD-MODE6-REPORT.md` and `TESTING.md`.
+
 At creaseAngle 0 faces retain hard boundaries; 60 degrees is the default; 180
+
 smooths the coarse torus across adjacent faces. Smoothing changes lighting normals,
+
 not geometry, polygon count or silhouette. Hard and smooth cube regressions use external inputs; neither is distributed.
 
 Graphics modes 1 and 2 provide the wire and hidden-wire paths. Mode 3 uses filled faces with static shading. GraphicsMode 4 provides filled faces with dynamic lighting and automatically enables the validated XY-Q2 profile; experimental subpixel flags are not required.
@@ -147,12 +209,19 @@ GraphicsMode 5 inherits the complete Mode 4 pipeline and adds a one-lowres-pixel
 The outline has a measurable cost. The pre-1.0 performance audit did not promote risky changes or changes with insufficient impact: Mode 5 preserves Mode 4 dynamic rendering, shading, and materials and adds only the post-fill outline to the post-clipping polygon.
 
 GraphicsMode 6 calculates a 33-level shade per runtime shade vertex and interpolates
+
 it across the final clipped polygon. A screen-anchored 4 x 4 Bayer matrix selects
+
 among the material's three VIC-II pigments using only opaque bitmap codes. Mesh
+
 property `gouraud.creaseAngle` (0–180, default 60 degrees) controls area-weighted
+
 normal smoothing and hard-edge splits. Mode 6 requires `high-basic-v2`; after the
+
 first sample, shade changes are limited to four levels per simulation tick. See
-[GOURAUD-MODE 6-REPORT.md](GOURAUD-MODE6-REPORT.md) for the exact algorithm,
+
+GOURAUD-MODE 6-REPORT.md for the exact algorithm,
+
 limitations, validation, and benchmark.
 
 Dense stable-layout builds remain subject to the existing `$5C00` video-buffer boundary. The reference Mode 5 scene fits with the FPS overlay enabled; the full near-plane stress scene uses the existing `high-basic-v2` layout.
@@ -208,13 +277,21 @@ The VIC-II legally accepts every color index from 0-15, including black, and dup
 ## Camera and runtime controls
 
 - `W` / `S`: forward / backward
+
 - `A` / `D`: strafe left / right
+
 - `Q` / `E`: move down / up
+
 - cursor keys: yaw and pitch
+
 - `N` / `M`: roll
+
 - `R`: with `-ControlRotation`, pause/resume mesh rotation; interactive-reflectivity builds should reserve it for `-ControlReflectivity`. `-ReflectivityCycleLevels 3` limits the cycle to satin, gloss, and reflective.
+
 - `L`: light control where supported by the scene
+
 - `F`: complete Generic Text/FPS header
+
 - `H`: Temporal Scanline Mode, GraphicsMode 4 and 5 only
 
 If `-ControlRotation` and `-ControlReflectivity` are forced together, both handlers read `R`: rotation runs first and reflectivity immediately afterward. This is not a single-owner configuration; omit `-ControlRotation` when `R` must cycle reflectivity.
@@ -222,35 +299,63 @@ If `-ControlRotation` and `-ControlReflectivity` are forced together, both handl
 ## Main public command-line options
 
 | Option | Values | Default / effect |
+
 |---|---|---|
+
 | `-Precision` | `legacy`, `legacy-plus`, `q8`, `normalized16` | legacy default; plus explicit/bounded Mode1–7; Q8 explicit; Normalized16 experimental |
+
 | `-LegacyStability` | `historical`, `corrected`, `camera`, `rotation` | legacy compatibility profiles; see LEGACY-STABILITY and CAMERA contracts |
+
 | `-Q8Camera` | `stationary`, `interactive`, `auto` | `stationary`; only with Q8 |
+
 | `-GraphicsMode` | `1`-`8` | `4`; Mode 8 uses its separate map API |
+
 | `-CameraMode` | `fixed`, `walkLite`, `walkFull` | scene camera mode, otherwise `fixed`; an explicit CLI value wins |
+
 | `-VideoStandard` | `auto`, `pal`, `ntsc` | `auto`; forced PAL/NTSC keeps logical simulation at 50 ST/s |
+
 | ViewportProfile / `-CameraViewport` | `normal`, `small` | `normal`; `contract.viewportProfile` is used when CLI is omitted |
+
 | `-MemoryLayout` | `stable`, `high-basic-v2` | `stable`; never changes automatically |
+
 | `-Mode4NearProfile` | `default`, `late`, `clip` | `default`; valid for Mode 3-6 |
+
 | `-FaceCullProfile` | `default`, `stable` | `default`; `stable` only for Mode 4/5/6 |
+
 | `-ControlRotation` | switch | off; assigns `R` to pause/resume rotation |
+
 | `-ControlLight` | switch | off; enables the scene-supported light key |
+
 | `-ControlReflectivity` | switch | off; assigns `R` to reflectivity when `ControlRotation` is not enabled |
+
 | `-ReflectivityCycleLevels` | `1`-`4` | `4`; number of levels traversed cyclically by `R`; use `3` for `0 → 1 → 2 → 0` |
+
 | `-FpsOverlay` | switch | overlay system is included by default and toggled with `F`; explicit compatibility selector |
+
 | `-FpsOverlayOnStart` | switch | off; starts the included overlay visible |
+
 | `-HeaderText` | string | empty; up to 40 compact-charset characters in the middle header row |
+
 | `-FpsCounterOnly` | switch | off; keeps FPS sampling without the visual split or `F` key |
+
 | `-NoFpsOverlay` | switch | off; removes overlay and FPS key, and conflicts with the two overlay switches |
+
 | `-NoCameraRuntimeControls` | switch | off; compiles a mobile camera without runtime camera input |
+
 | `-StaticPose` | switch | off; prevents automatic mesh-angle updates |
+
 | `-LightOrbit` | `flat`, `tumble3d` | `flat` for the legacy orbit path |
+
 | `-LightPhaseCount` | `8`, `16`, `32` | `32` |
+
 | `-LightTickDiv` | integer | `2`; legacy orbit update divider |
+
 | `-LightStaticPhase` | `-1` or phase index | `-1`; freezes the selected legacy light sample when non-negative |
 
 `-ExplorerClipMode` and `-ExplorerNearCrossMode` are legacy diagnostic options, not
+
 the public 1.0 near-profile API. `Experimental*`, `Diagnostic*`, `*Trace`, and
+
 internal probe switches are not part of the stable public API.
 
 ## Licensing
@@ -258,18 +363,27 @@ internal probe switches are not part of the stable public API.
 Copyright © 2026 **librologica.digital**, author and licensor of 3Dvibe64.
 
 The software, builder, scripts, JSON examples, validation assets, and generated
+
 engine code are available exclusively for noncommercial purposes under the
+
 [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use requires a
+
 separate written license from librologica.digital.
 
 All Markdown documentation, manuals, and programmer guides are available
+
 exclusively for noncommercial purposes under
+
 [Creative Commons Attribution-NonCommercial 4.0 International](LICENSE-DOCUMENTATION.md).
+
 Attribution to `librologica.digital` is required. These restrictions make the
+
 project source-available rather than OSI-approved open source. A public GitHub
+
 repository still permits viewing and forking through GitHub's own functionality.
 
 64tass and VICE are external dependencies, are not included in the distribution,
+
 and remain subject to their respective authors' licenses.
 
 ## Build requirements
@@ -281,11 +395,15 @@ Use Windows PowerShell and 64tass 1.60 or newer. Put `64tass.exe` on `PATH`, set
 GraphicsMode 1–8 are available. Historical reference hashes use their recorded options, including explicit legacy presentation where required; the current default is safe.
 
 Mode 4 is dynamic flat shading. Mode 6 is ordered-dithered Gouraud shading.
+
 Mode 7 is **affine texture mapping**, optionally with flat or Gouraud lighting:
+
 `textureLighting` absent/`"none"`, `"flat"`, or `"gouraud"`.
+
 The official Gouraud compositor is `textureCompositor: "C"` (texel-first + LightFix; now the Gouraud default). R1 corrects edge inclusion in this C path. A/B remain compatibility options, not the recommended renderer.
 
 Mode 7 requires `high-basic-v2`, Python 3, `fast` quality and `extended-table` projection.
+
 Textures are 16 × 16, nearest-neighbor, three pigment codes 1/2/3, with UV Q4.4 and optional repeat 1/2/4/8/16. It supports per-vertex or corner UVs, seams, per-face textures, triangulated quads (0→2), near/screen clipping, byte-oriented fill, partial bytes, double buffering, PAL/NTSC, normal/small and fixed/walkLite/walkFull.
 
 PNG import is host-side, through Pillow: `source` and mandatory ordered `sourceColors` map exactly three opaque RGB colors to Dark/High/Highlight texels. `texturePalette` separately selects three VIC-II colors. No resizing, quantization or transparency. Inline texels remain supported and runtime-equivalent.
@@ -295,9 +413,5 @@ Textured Gouraud uses `gouraud.creaseAngle` (default 60°, range 0–180°) for 
 The default affine path has no perspective correction. Optional projective interpolation requires the bounded Q8 or legacy-plus profile; see [texture precision](TEXTURE-PRECISION.en.md). No bilinear filtering, mipmapping, packed runtime textures or native quad mapper. Sampling aliasing remains.
 
 Read the [complete Mode 7 contract](MODE7.en.md), [texture guide](TEXTURE-GUIDE.en.md), [PNG guide](PNG-TEXTURES.en.md), and [eight public examples](EXTERNAL-INPUTS.en.md). The paired Italian guides cover the same contract.
-
-
-
-
 
 External gameplay adapters require explicit `--project-source` and a preset with `engineVersion: "1.20.1"`; these inputs are not bundled. See [external inputs](EXTERNAL-INPUTS.en.md).

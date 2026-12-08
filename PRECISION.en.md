@@ -1,6 +1,6 @@
-# Precision / Precisione — 1.20.1
+# Precision / Precisione — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 Optional distance fade in Modes1–8: `-DistanceFade off/dither`, `-DistanceFadeStart`, `-DistanceFadeEnd`; default off. Mode7 texture LOD stays independent. See [complete contract](DISTANCE-FADE.en.md).
 
@@ -14,7 +14,7 @@ Optional distance fade in Modes1–8: `-DistanceFade off/dither`, `-DistanceFade
 |normalized16|1–7|Experimental separate profile|Affine|
 |Mode8|8|Dedicated renderer|Own contract|
 
-Stable public SDK profile; legacy/Q8 reference builds remain byte-identical. Plus does not become Q8 when projective textures are enabled. Its constraints and camera ABI are in [LEGACY-PLUS](LEGACY-PLUS.en.md), FPS/stability in [qualification](https://github.com/Librologica/3Dvibe64/releases/tag/v1.14.0). The sections below retain the established Q8 contract; they do not widen plus to fixed/walkFull, small viewport, Ground or roll.
+Stable public SDK profile; legacy/Q8 reference builds remain byte-identical. Plus does not become Q8 when projective textures are enabled. Its constraints and camera ABI are in [LEGACY-PLUS](LEGACY-PLUS.en.md), FPS/stability in qualification. The sections below retain the established Q8 contract; they do not widen plus to fixed/walkFull, small viewport, Ground or roll.
 
 ## Default and recommendation
 
@@ -105,9 +105,9 @@ The family checkpoint covered 280 numeric poses, 4,480 vertex checks, 3,840
 clipped faces, 112 primary CPU-rendered views and 22 native paired frames.
 Release tests additionally compare silent public builds against silent rebuilds
 of that frozen source, test defaults/refusals and rerun release runtime checks.
-See [testing](TESTING.md) and [release notes](https://github.com/Librologica/3Dvibe64/releases/tag/v1.5.0).
+See [testing](TESTING.md) and release notes.
 The paragraph above describes historical Q8 qualification. Release 1.10.0 adds the
-[scalability qualification](Q8-QUALIFICATION.md) and [release notes](https://github.com/Librologica/3Dvibe64/releases/tag/v1.10.0).
+scalability qualification and release notes.
 Legacy reference hashes are retained. No hardware test or universal FPS guarantee is claimed.
 
 ## 1.15.0 optimizations and APIs
@@ -119,4 +119,4 @@ Legacy reference hashes are retained. No hardware test or universal FPS guarante
 
 ## Q8 division
 
-The 48/24-bit divider for Q8 wireframe and nonprojective polygons seeds its remainder from the high 24 numerator bits when they are below the divisor. This skips the first 24 steps whose quotient bits are zero. The quotient, remainder, operand domains and zero-divisor handling retain their exact contracts. [Scope](RELEASE-NOTES-1.20.1.en.md).
+The 48/24-bit divider for Q8 wireframe and nonprojective polygons seeds its remainder from the high 24 numerator bits when they are below the divisor. This skips the first 24 steps whose quotient bits are zero. The quotient, remainder, operand domains and zero-divisor handling retain their exact contracts. [Scope](RELEASE-NOTES-1.21.0.en.md).

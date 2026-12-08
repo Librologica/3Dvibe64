@@ -1,10 +1,10 @@
-# ENT-01 — polygonal sliding door, 1.20.1
+# ENT-01 — polygonal sliding door, 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](../../../QUALIFICATION-1.20.1.en.md).
+> Stable source SDK 1.21.0. [Qualification](../../../QUALIFICATION-1.21.0.en.md).
 
 
 
-Stable source SDK 1.20.1: [current optimizations](../../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+Stable source SDK 1.21.0: [current optimizations](../../../RENDER-OPTIMIZATIONS.en.md), [external inputs](../../../EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
 
 
 Current 1.20.1 distribution ships the reusable module only. New demo projects/assets are excluded. Source captures, checkpoint numbers and native measurements below describe historical external proofs. Native project builds require explicit `--project-source`; see the [integration guide](../../../GAMEPLAY.en.md).
@@ -63,6 +63,6 @@ the programmed camera does not exercise collision in that control. Actual
 door movement also changes drawn area/occlusion, so its FPS delta includes
 that work. Raw commands and timing remain external source-release evidence.
 
-[Italiano](DOOR-DEV.it.md) · [Release notes](https://github.com/Librologica/3Dvibe64/releases/tag/v1.12.0)
+[Italiano](DOOR-DEV.it.md) · Release notes
 
 Native correctness and performance checks of a gameplay project require external tools and inputs with matching PRG/symbols; that driver is not included. See [testing](../../../TESTING.en.md).

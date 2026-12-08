@@ -1,5 +1,5 @@
 {
-  "version": "1.20.1",
+  "version": "1.21.0",
   "locales": [
     "en",
     "it"
@@ -257,13 +257,13 @@
     },
     {
       "id": "DEVELOPMENT",
-      "en": "RELEASE-NOTES-1.20.1.en.md",
-      "it": "RELEASE-NOTES-1.20.1.it.md"
+      "en": "RELEASE-NOTES-1.21.0.en.md",
+      "it": "RELEASE-NOTES-1.21.0.it.md"
     },
     {
       "id": "QUALIFICATION",
-      "en": "QUALIFICATION-1.20.1.en.md",
-      "it": "QUALIFICATION-1.20.1.it.md"
+      "en": "QUALIFICATION-1.21.0.en.md",
+      "it": "QUALIFICATION-1.21.0.it.md"
     }
   ],
   "currentBilingual": [
@@ -279,13 +279,8 @@
     "WORLD-METRICS.md",
     "CHANGELOG.md"
   ],
-  "historicalReports": [
-    "GOURAUD-MODE6-REPORT.md",
-    "MODE8-MEMORY.md",
-    "Q8-QUALIFICATION.md",
-    "QUALIFICATION-1.14.0.json"
-  ],
-  "historyPolicy": "Earlier official releases remain available on GitHub.",
+  "historicalReports": [],
+  "historyPolicy": "The source distribution contains current bilingual documentation and current qualification. Published historical releases are available upstream.",
   "gameplayProfiles": [
     "animated-textures",
     "camera-roll",
@@ -322,15 +317,22 @@
     "--project-source"
   ],
   "allExamplesExcluded": true,
-  "GitHubPublished": true,
+  "GitHubPublished": false,
   "repositoryURL": "https://github.com/Librologica/3Dvibe64",
-  "releasePageCreated": true,
+  "releasePageCreated": false,
   "developmentPairs": [],
   "baseContractVersion": "1.20.0",
+  "inheritedStablePublication": {
+    "publication": "GitHub stable source release",
+    "GitHubPublished": true,
+    "releaseURL": "https://github.com/Librologica/3Dvibe64/releases/tag/v1.15.1",
+    "releasePageCreated": true
+  },
+  "updated": "2026-12-08",
   "developmentIndex": "DOCS.md",
   "quickStart": "QUICKSTART.md",
   "testing": "TESTING.md",
-  "releaseURL": "https://github.com/Librologica/3Dvibe64/releases/tag/v1.20.1",
+  "releaseURL": null,
   "distanceFadeOptions": [
     "DistanceFade",
     "DistanceFadeStart",
@@ -339,6 +341,11 @@
   "distanceFadeContract": {
     "en": "DISTANCE-FADE.en.md",
     "it": "DISTANCE-FADE.it.md"
+  },
+  "documentationRevision": {
+    "id": "q8-division-prefix",
+    "date": "2026-11-10",
+    "scope": "current development contracts and measured qualification"
   },
   "distanceFadeSceneGuidance": {
     "en": "DISTANCE-FADE.en.md#when-distance-fade-helps",
@@ -356,5 +363,13 @@
     "publicVersionsOnly": true,
     "internalProvenancePreserved": true
   },
-  "contentVersion": "1.20.1"
+  "contentVersion": "1.21.0",
+  "dynamicLightingContract": {
+    "en": "ASSEMBLY-GUIDE.en.md#dynamic-lighting",
+    "it": "ASSEMBLY-GUIDE.it.md#dynamic-lighting"
+  },
+  "mode8TorchContract": {
+    "en": "MODE8.en.md#torch-profile",
+    "it": "MODE8.it.md#profilo-torcia"
+  }
 }

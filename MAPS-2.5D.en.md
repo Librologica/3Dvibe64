@@ -1,13 +1,13 @@
-# Building Mode 8 maps — 1.20.1
+# Building Mode 8 maps — 1.21.0
 
-> Stable source SDK 1.20.1. [Qualification](QUALIFICATION-1.20.1.en.md).
-
-
-
-Stable source SDK 1.20.1: [current optimizations](RENDER-OPTIMIZATIONS.en.md), [external inputs](EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+> Stable source SDK 1.21.0. [Qualification](QUALIFICATION-1.21.0.en.md).
 
 
-Current 1.20.1 source contract. This manual describes the ordinary exporter unless
+
+Stable source SDK 1.21.0: [current optimizations](RENDER-OPTIMIZATIONS.en.md), [external inputs](EXTERNAL-INPUTS.en.md). All demonstration projects and raw native evidence remain external to the source distribution.
+
+
+Source contract for 1.21.0. This manual describes the ordinary exporter unless
 explicitly stated otherwise; bounded gameplay/configuration/roll/group APIs
 are documented in [GAMEPLAY](GAMEPLAY.en.md). [Documentation index](DOCS.md).
 
@@ -24,6 +24,8 @@ This guide describes the **implemented, deliberately restricted** 1.4.0 map cont
 These are not three freely configurable general-purpose level editors. In particular, moving a monolevel aperture, changing its thickness, adding arbitrary ramps or moving a template's initial camera is rejected. Multi-level means a single floor/ceiling pair at each XY position: **no room-over-room**. No animated doors or opening/closing command exist.
 
 All scenes are complete 32 × 32 maps. Generated [coordinate plans](EXTERNAL-INPUTS.en.md) show the exact source cells and tutorial changes. A successful build checks syntax, geometry, selected backend, capacities and the automatic route; it does not prove every possible interactive view has been exhaustively sampled.
+
+The optional [torch profile](MODE8.en.md#torch-profile) uses the opaque map schema. It validates the initial pose and all waypoints supplied by the author. The 60° field of view and fixed camera below describe the ordinary templates. The torch profile uses 82°.
 
 ## 2. Public coordinates and units
 
